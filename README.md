@@ -75,7 +75,7 @@ C'est le raccourci, si tu as déjà l'un des deux sur ton ordinateur. Le site Ch
    ```
 
 2. L'IA télécharge Agora et vérifie Node.js. Quand elle te demande ton accord, lis avant d'accepter.
-3. À la fin, ouvre toi-même **Ouvrir Agora**, dans le dossier qu'elle t'indique. Passe à la [première ouverture](#première-ouverture).
+3. À la fin, ouvre toi-même **Ouvrir Agora**, dans le dossier qu'elle t'indique. Si ton ordinateur le bloque, regarde les dernières étapes de la partie [Mac](#sur-mac) ou [Windows](#sur-windows). Passe ensuite à la [première ouverture](#première-ouverture).
 
 Ne donne jamais ton mot de passe ni tes clés dans la discussion : tape-les seulement dans Agora.
 
@@ -83,8 +83,9 @@ Ne donne jamais ton mot de passe ni tes clés dans la discussion : tape-les seul
 <summary>Consignes pour l'IA qui installe</summary>
 
 - Range le dossier dans un endroit durable du dossier personnel, pas dans un dossier temporaire.
-- Il faut Node.js 22 ou plus récent. S'il manque, explique comment l'installer et demande l'accord avant. Il n'y a rien d'autre à installer : pas de `npm install`.
-- Ne lance ni les tests ni la démonstration : ils servent à ceux qui changent le code.
+- Sans Git, prends le ZIP : `https://github.com/My-GBA/agora-local/archive/refs/heads/main.zip`. N'installe pas Git pour ça.
+- Il faut Node.js 22 ou plus récent. S'il manque ou s'il est trop ancien, explique comment l'installer et demande l'accord avant. Il n'y a rien d'autre à installer : pas de `npm install`.
+- Ne lance ni les tests ni la démonstration : ils ne servent pas à installer.
 - Ne choisis pas le mot de passe et ne demande ni mot de passe ni clé. La première ouverture se fait par la personne, dans une vraie fenêtre de texte.
 - Termine avec le chemin du dossier et le fichier à ouvrir : `Ouvrir Agora.command` sur Mac (double-clic), `Ouvrir Agora.cmd` sur Windows (double-clic), `Ouvrir Agora.sh` sur Linux (clic droit, puis **Exécuter comme un programme**).
 
