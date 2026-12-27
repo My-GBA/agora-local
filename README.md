@@ -56,7 +56,7 @@ Une fenêtre de texte s'ouvre : c'est gagné. Passe à la [première ouverture](
    sudo snap install node --classic
    ```
 
-   Il demande ton mot de passe. Rien ne s'affiche quand tu tapes, c'est normal. Pour un autre Linux, suis <https://nodejs.org/fr/download> (version 22 ou plus récente).
+   Appuie sur **Entrée**. Il demande ton mot de passe : tape-le, puis encore **Entrée**. Rien ne s'affiche quand tu tapes, c'est normal. Pour un autre Linux, suis <https://nodejs.org/fr/download> (version 22 ou plus récente).
 2. Dans **Téléchargements**, fais un clic droit sur `agora-local-main.zip`, puis **Extraire**. Ouvre le dossier.
 3. Fais un clic droit sur **Ouvrir Agora.sh**, puis **Exécuter comme un programme**.
 
@@ -64,13 +64,15 @@ Une fenêtre de texte s'ouvre : c'est gagné. Si le menu n'a pas cette ligne, re
 
 ## Première ouverture
 
-1. **Choisis un mot de passe**, de 8 caractères au moins, et tape-le deux fois. Rien ne s'affiche quand tu tapes, c'est normal. Garde-le bien : personne ne peut le retrouver.
+1. **Choisis un mot de passe**, de 8 caractères au moins, et tape-le deux fois, avec la touche **Entrée** à chaque fois. Rien ne s'affiche quand tu tapes, c'est normal. Garde-le bien : personne ne peut le retrouver.
 2. **Agora s'ouvre dans ton navigateur.** Entre ton mot de passe.
 3. **Ajoute une clé.** Une clé est un code secret qui te relie à une IA. Pour commencer sans payer, prends Gemini : ouvre <https://aistudio.google.com/apikey>, connecte-toi avec ton compte Google, clique sur **Create API key** et copie la clé.
 4. Dans Agora, ouvre **Mes clés**. À côté de Gemini, clique sur **Ajouter ma clé**, colle-la, coche **C'est une clé gratuite, sans facturation**, puis **Enregistrer**. Quand tu lis **Branchée**, c'est prêt.
 5. Ouvre une **Nouvelle discussion** et pose ta question.
 
-Laisse la fenêtre de texte ouverte : c'est elle qui fait tourner Agora. **Pour arrêter**, ferme-la. **Pour rouvrir**, relance « Ouvrir Agora ».
+La fenêtre de texte peut dire que Claude ou Codex n'est pas installé. Ce n'est pas grave : les autres IA marchent quand même.
+
+Laisse cette fenêtre ouverte : c'est elle qui fait tourner Agora. **Pour arrêter**, ferme-la. **Pour rouvrir**, relance « Ouvrir Agora ».
 
 Pour regarder sans clé ni dépense, ferme Agora, [ouvre un terminal dans son dossier](#un-problème-) et tape `node essai/demo.mjs`, puis va sur <http://127.0.0.1:8790> avec le mot de passe `essai`. Les IA y sont fausses.
 
