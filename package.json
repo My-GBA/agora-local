@@ -1,0 +1,13 @@
+{
+  "name": "agora-local",
+  "version": "1.0.0",
+  "description": "Plusieurs IA dans une seule page, sur ton ordinateur, avec tes propres clés.",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node lancer.mjs",
+    "demo": "node essai/demo.mjs",
+    "test": "node --test"
+  }
+}

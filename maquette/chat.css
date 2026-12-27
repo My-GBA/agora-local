@@ -1,0 +1,194 @@
+/* Agora façon Claude :
+   barre du haut fine, menu et conversations à gauche, le flux en haut,
+   le chat au centre et une petite zone d'écriture en bas qui ne cache rien. */
+:root { --barre-h: 52px; --cote-l: 272px; --vue-h: calc(100dvh - var(--barre-h)); }
+
+.visuel-cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.saut { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 10px 16px; background: var(--btn-fond); color: var(--btn-texte); border-radius: 999px; font-weight: 600; }
+.saut:focus { top: 8px; }
+
+/* Barre du haut */
+.bar { height: var(--barre-h); }
+.bar-in { width: auto; height: var(--barre-h); padding: 0 16px; gap: 14px; }
+
+/* Cadre : menu à gauche, contenu à droite */
+.cadre { display: grid; grid-template-columns: var(--cote-l) minmax(0, 1fr); }
+.cote { position: sticky; top: var(--barre-h); height: var(--vue-h); border-right: 1px solid var(--rule); background: rgba(5, 10, 28, .92); z-index: 20; }
+.cote-in { height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 14px 12px; overflow: hidden; }
+.cote-haut { display: flex; gap: 8px; }
+.cote-nouvelle { flex: 1; justify-content: center; height: 44px; }
+.cote-nouvelle svg { width: 16px; height: 16px; }
+
+.cote .nav { display: flex; flex-direction: column; gap: 2px; order: 0; width: auto; overflow: visible; }
+.cote .nav a { min-height: 40px; padding: 0 12px; border-radius: 10px; color: var(--muted); font-weight: 500; }
+.cote .nav a:hover { background: var(--raised); color: var(--text); }
+.cote .nav a[aria-current] { background: var(--raised); color: var(--text); font-weight: 600; }
+.cote-conv { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.conversations-h { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.conversations-h h2 { font-size: 12px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; }
+.lien-cote { min-height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 13px "Inter", sans-serif; cursor: pointer; }
+.lien-cote:hover, .lien-cote[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+.cote-conv input[type="search"] { height: 40px; background: var(--raised); border: 1px solid transparent; border-radius: 10px; padding: 0 12px; color: var(--text); font: 14px "Inter", sans-serif; }
+.cote-conv input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.conv-choix-barre { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4px; color: var(--muted); font-size: 13px; }
+.conv-choix-barre[hidden] { display: none; }
+.conv-effacer-choix { height: 36px; padding: 0 14px; background: var(--pill-neg-bg); color: var(--negative); }
+.conv-effacer-choix:hover:not(:disabled) { background: var(--pill-neg-bg); }
+.conversations-liste { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 0 -4px; padding: 0 4px 8px; }
+.conv-vide { color: var(--faint); font-size: 13px; padding: 8px 4px; }
+
+/* Une ligne de conversation : titre, et au survol (ou toujours au doigt) Renommer et Effacer */
+.conv-row { position: relative; display: flex; align-items: center; gap: 4px; padding: 0; background: none; border-radius: 10px; flex-direction: row; }
+.conv-row:hover, .conv-row:focus-within { background: var(--creux); }
+.conv-row.actif { background: var(--raised); box-shadow: none; }
+.conv-choix { flex: none; width: 18px; height: 18px; margin-left: 10px; accent-color: var(--accent); }
+.conv-ouvrir { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; flex-direction: column; justify-content: center; gap: 0; border-radius: 10px; }
+.conv-titre { font-weight: 500; font-size: 14px; color: var(--text); }
+.conv-row.actif .conv-titre { color: var(--text); font-weight: 600; }
+.conv-meta { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv-etat { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.conv-etat.travail { animation: conv-pulse 1.2s ease-in-out infinite; }
+@keyframes conv-pulse { 50% { opacity: .3; } }
+.conv-actions { flex: none; display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+.conv-row:hover .conv-actions, .conv-row:focus-within .conv-actions, .conv-row.actif .conv-actions { opacity: 1; }
+.conv-actions button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.conv-actions button:hover { background: var(--survol); color: var(--text); border: 0; }
+.conv-actions button.effacer:hover { background: var(--pill-neg-bg); color: var(--negative); }
+.conv-actions svg { width: 16px; height: 16px; }
+.conv-renommer { flex: 1; padding: 6px; }
+.conv-renommer input { flex: 1 1 100%; }
+.conv-renommer button { min-height: 32px; padding: 0 12px; border: 1px solid var(--control); border-radius: 999px; background: none; color: var(--text); font: 500 12px "Inter", sans-serif; cursor: pointer; }
+.cote-fond { display: none; }
+
+/* Contenu */
+.principal { min-width: 0; }
+#vue-page { padding-bottom: 40px; }
+
+.col { width: min(1100px, 100% - 32px); }
+
+/* La discussion occupe l'écran : flux en haut, messages au milieu, écriture en bas */
+.vue-chat { height: var(--vue-h); display: flex; flex-direction: column; width: min(860px, 100% - 32px); margin: 0 auto; }
+.vue-chat[hidden] { display: none; }
+
+.fil-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fil-tete { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0 6px; border-bottom: 1px solid var(--rule); }
+.fil-titre { font-weight: 600; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; padding: 0; font-size: 14px; }
+.fil-tete .voice-lecture { margin-left: auto; }
+.fil-zone { position: relative; flex: 1; min-height: 0; }
+#fil.fil { height: 100%; max-height: none; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto; padding: 16px 4px 20px; gap: 18px; }
+#fil:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fil-vide { margin: auto; max-width: 420px; text-align: center; color: var(--muted); }
+.fil-vide[hidden] { display: none; }
+.msg { max-width: 88%; }
+.msg-ia { max-width: 100%; }
+.fil-attente { display: inline-flex; align-items: center; gap: 10px; }
+.fil-attente::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: conv-pulse 1.2s ease-in-out infinite; }
+.fil-bas { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); height: 40px; padding: 0 16px; box-shadow: 0 6px 24px rgb(0 0 0 / .5); border: 1px solid var(--control); z-index: 2; }
+.fil-bas[hidden] { display: none; }
+
+/* Zone d'écriture compacte (dans le flux de la page : elle ne recouvre jamais les messages) */
+.ecriture { flex: none; position: static; transform: none; width: 100%; padding: 4px 0 calc(8px + env(safe-area-inset-bottom)); background: none; }
+.ecriture .composer { display: flex; flex-direction: column; gap: 0; padding: 4px 6px 4px 14px; border: 1px solid var(--control); border-radius: 22px; background: var(--surface); box-shadow: 0 8px 30px rgb(0 0 0 / .35); }
+.ecriture .composer:focus-within { border-color: var(--control); }
+.ecriture textarea { width: 100%; min-height: 24px; max-height: var(--ecriture-max, 40dvh); resize: none; overflow-y: auto; padding: 6px 2px 2px; border: 0; background: none; color: var(--text); font: 16px/24px "Inter", system-ui, sans-serif; caret-color: var(--accent); }
+.ecriture textarea:focus, .ecriture textarea:focus-visible { outline: none; }
+.ecriture textarea::placeholder { color: var(--faint); }
+.composer-ligne { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.ecriture-options { position: relative; flex: 0 1 auto; min-width: 0; }
+.ecriture-options summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; color: var(--muted); font-size: 13px; cursor: pointer; max-width: 100%; }
+.ecriture-options summary::-webkit-details-marker { display: none; }
+.ecriture-options summary::after { content: ""; flex: none; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg) translate(-1px, -1px); }
+.ecriture-options[open] summary::after { transform: rotate(45deg); }
+.ecriture-options summary:hover, .ecriture-options[open] summary { background: var(--raised); color: var(--text); }
+#ia-resume { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ecriture-options[open] { max-height: none; overflow: visible; }
+.ecriture-options-corps { position: absolute; left: -14px; bottom: calc(100% + 14px); width: min(460px, calc(100vw - 32px)); max-height: 60dvh; overflow-y: auto; padding: 14px; background: var(--surface); border: 1px solid var(--control); border-radius: 16px; box-shadow: 0 12px 40px rgb(0 0 0 / .6); z-index: 30; display: flex; flex-direction: column; gap: 10px; }
+.ecriture-options-corps .choix-ia { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ecriture-options-corps .choix-ia legend { position: static; width: auto; height: auto; clip: auto; margin-bottom: 6px; color: var(--text); font-weight: 600; }
+
+.ecriture-options-corps .composer-aide { margin: 0; }
+/* L'état du micro ne se montre que micro allumé ; sinon il reste lu par les lecteurs d'écran. */
+
+.ecriture .composer-actions { flex: none; display: flex; align-items: center; gap: 6px; width: auto; margin: 0 0 0 auto; flex-wrap: nowrap; }
+.ecriture .composer-actions .btn { height: 40px; min-height: 40px; padding: 0 14px; }
+.ecriture .orb, .btn-icone { flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0; margin: 0; display: grid; place-items: center; border-radius: 50%; background: none; border: 1px solid transparent; color: var(--muted); cursor: pointer; box-shadow: none; animation: none; }
+.ecriture .orb:hover, .btn-icone:hover { background: var(--raised); color: var(--text); }
+.ecriture .orb svg, .btn-icone svg { width: 20px; height: 20px; }
+.ecriture .orb.on { background: var(--pill-pos-bg); border-color: var(--accent); }
+#envoyer.bouton-stop { min-height: 40px; }
+
+/* Fichiers joints : petites étiquettes au-dessus du texte */
+.pieces-liste { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 2px 0 0; }
+.pieces-liste[hidden] { display: none; }
+.piece { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 4px 4px 4px 6px; border-radius: 12px; background: var(--raised); font-size: 13px; }
+.piece img { width: 32px; height: 32px; object-fit: cover; border-radius: 8px; }
+.piece-type { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; background: var(--survol); color: var(--text); font-size: 10px; font-weight: 600; }
+.piece-nom { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.piece-etat { color: var(--faint); font-size: 12px; }
+.piece.erreur { background: var(--pill-warn-bg); color: var(--pill-warn-ink); }
+.piece button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+.piece button:hover { background: var(--survol); color: var(--text); }
+.composer.depot { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(62,224,255,.25); }
+.msg-pieces { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.msg-pieces a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px 4px 4px; border-radius: 12px; background: var(--creux); color: var(--text); text-decoration: none; font-size: 13px; max-width: 260px; }
+.msg-pieces a:hover { background: var(--survol); }
+.msg-pieces img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.msg-pieces span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Annuler un effacement */
+.annuler-barre { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px rgba(62,224,255,.35), 0 10px 40px rgba(0,0,0,.5); }
+.annuler-barre[hidden] { display: none; }
+.annuler-barre .btn { height: 40px; }
+
+/* Téléphone et petite tablette : le menu devient un tiroir */
+@media (max-width: 900px) {
+  .cadre { grid-template-columns: minmax(0, 1fr); }
+
+  .bar-in { gap: 10px; padding: 0 12px; flex-wrap: nowrap; }
+  .bar-right .avatar { display: none; }
+  .cote { position: fixed; top: 0; left: 0; bottom: 0; height: 100dvh; width: min(320px, 88vw); z-index: 45; transform: translateX(-105%); transition: transform .2s ease; border-right: 1px solid var(--control); background: var(--surface); visibility: hidden; }
+  .cote.ouvert { transform: none; visibility: visible; }
+
+  .cote-fond { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(2, 6, 18, .7); }
+  .cote-fond[hidden] { display: none; }
+  .conv-actions { opacity: 1; }
+  .vue-chat { width: 100%; padding: 0 10px; }
+
+  .msg { max-width: 94%; }
+  .ecriture .composer { padding: 6px 6px 6px 12px; border-radius: 20px; }
+  .ecriture .composer-actions .btn { padding: 0 12px; }
+}
+@media (max-width: 420px) {
+
+  .ecriture-options summary { padding: 0 8px; }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  .cote { transition: none; }
+  .conv-etat.travail, .fil-attente::before { animation: none; }
+}
+
+/* Les petits messages s'affichent en haut : ils ne cachent plus la zone d'écriture. */
+.toast { top: calc(var(--barre-h) + 12px); bottom: auto; transform: translate(-50%, -20px); }
+.toast.show { transform: translate(-50%, 0); }
+.annuler-barre { bottom: auto; top: calc(var(--barre-h) + 12px); }
+/* « Modifier » plus discret sous mes messages (la zone de clic reste de 44 px). */
+
+/* Corrections après essai : contenu de la zone d'écriture aligné à gauche, boutons à droite. */
+.ecriture .composer { align-items: stretch; flex-wrap: nowrap; }
+.composer-ligne { width: 100%; }
+.ecriture-options summary { padding-left: 0; }
+@media (max-width: 900px) {
+  /* Sur téléphone : titre et « Écouter » sur une seule ligne, le volume se règle avec les boutons du téléphone. */
+  .fil-tete { flex-wrap: nowrap; }
+
+  .fil-tete .fil-etat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .fil-titre { flex: 1; max-width: none; min-width: 0; }
+}
+/* Outils « à brancher » : plus pâles par la couleur, pas par la transparence (contraste suffisant). */
+
+/* Puissance de Claude et Codex (aiguilleur) */
+.choix-niveau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; color: var(--muted); font-size: 14px; }
+.choix-niveau select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--control); background: var(--raised); color: var(--text); font: inherit; }
+.choix-niveau select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+

@@ -1,0 +1,5 @@
+/* La zone d'écriture est maintenant mise en page par chat.css (dans le flux, plus de position fixe). */
+:root { --ecriture-max: 40dvh; }
+#envoyer.bouton-stop { background: var(--negative); color: var(--text); min-width: 72px; border: 2px solid var(--control); }
+
+.demande-arretee { padding: 12px; color: var(--text); }

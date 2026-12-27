@@ -1,0 +1,30 @@
+/* Terminal d'Agora : panneau à droite sur ordinateur, en bas sur téléphone. */
+.terminal-panneau {
+  position: fixed; z-index: 20; right: 0; top: 48px; bottom: 0;
+  width: min(46vw, 760px); min-width: 380px;
+  display: flex; flex-direction: column;
+  background: var(--surface); border-left: 1px solid var(--control);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, .45);
+}
+.terminal-panneau[hidden] { display: none; }
+.terminal-tete { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+.terminal-titre { font-weight: 600; font-size: 15px; margin-right: auto; }
+.terminal-tete .btn { min-height: 44px; height: auto; padding: 8px 14px; font-size: 13px; }
+.terminal-tete .btn[hidden] { display: none; }
+.terminal-infos { padding: 8px 12px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--rule); }
+.terminal-infos p + p { margin-top: 2px; }
+.terminal-ecran { flex: 1; min-height: 0; padding: 8px; background: var(--creux); }
+.terminal-ecran .xterm { height: 100%; }
+
+@media (max-width: 760px) {
+  .terminal-panneau {
+    top: auto; left: 0; width: 100%; min-width: 0; height: 62vh; height: 62dvh;
+    border-left: 0; border-top: 1px solid var(--control); border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .5);
+  }
+  .terminal-tete .btn { flex: 1 1 auto; justify-content: center; }
+  body.terminal-visible .col { padding-bottom: 62vh; }
+}
+
+/* « Copier dans le terminal » sous les commandes d'une IA. */
+

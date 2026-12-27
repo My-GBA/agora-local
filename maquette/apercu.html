@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Aperçu</title>
+<script>
+/* Boîte fermée, sans accès à Agora (règles posées par le serveur). Elle reçoit
+   une seule page, puis la montre. */
+addEventListener("message", (e) => {
+  if (e.source !== parent || typeof e.data !== "string") return;
+  document.open();
+  document.write(e.data);
+  document.close();
+}, { once: true });
+</script>

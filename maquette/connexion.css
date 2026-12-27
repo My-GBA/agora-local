@@ -1,0 +1,54 @@
+/* Page de connexion d'Agora : même thème clair et calme que l'application (clair.css). */
+:root {
+  color-scheme: light;
+  --ground: #faf9f5; --surface: #ffffff; --raised: #f0eee6; --rule: #e6e3d9; --control: #cfccc1;
+  --text: #1f1e1d; --muted: #57554e; --faint: #67655d; --marque: #c6613f; --accent: #a94a28;
+  --btn-fond: #1f1e1d; --btn-survol: #3a3936; --btn-texte: #ffffff;
+  --pill-warn-bg: #f8ecd2; --pill-warn-ink: #744800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #262624; --surface: #30302e; --raised: #3b3a37; --rule: #3d3c38; --control: #5a5852;
+    --text: #faf9f5; --muted: #c5c2b8; --faint: #aeaba1; --accent: #eb9c7c;
+    --btn-fond: #faf9f5; --btn-survol: #e6e3d9; --btn-texte: #1f1e1d;
+    --pill-warn-bg: #44351a; --pill-warn-ink: #f3cb85;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--ground);
+  color: var(--text); font: 15px/1.5 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.carte { width: min(400px, 100%); }
+.mark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 500 20px "Source Serif 4", Georgia, serif; text-decoration: none; }
+.mark svg { width: 26px; height: 26px; }
+h1 { margin-top: 20px; font: 500 30px/1.2 "Source Serif 4", Georgia, serif; letter-spacing: -.01em; }
+.intro { margin-top: 8px; color: var(--muted); }
+
+form { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+label { font-size: 14px; font-weight: 500; }
+input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--control); border-radius: 12px;
+  background: var(--surface); color: var(--text); font: 16px "Inter", system-ui, sans-serif; }
+.champ-mdp { position: relative; display: flex; }
+.champ-mdp input { padding-right: 100px; }
+.voir { position: absolute; right: 2px; top: 2px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: none; color: var(--muted); font: 500 14px "Inter", system-ui, sans-serif; cursor: pointer; }
+.voir:hover, .voir[aria-pressed="true"] { color: var(--text); }
+input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--marque); flex: none; }
+#code { font-size: 20px; letter-spacing: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.case { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--muted); font-weight: 400; cursor: pointer; }
+.lien { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted);
+  font: 14px "Inter", system-ui, sans-serif; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lien:hover { color: var(--text); }
+.btn { height: 48px; margin-top: 8px; border: 0; border-radius: 12px; background: var(--btn-fond); color: var(--btn-texte);
+  font: 500 15px "Inter", system-ui, sans-serif; cursor: pointer; transition: background .15s; }
+.btn:hover { background: var(--btn-survol); }
+.btn:disabled { opacity: .6; cursor: progress; }
+.erreur, .statut { margin-top: 16px; padding: 12px 14px; border-radius: 12px; font-size: 14px; }
+.erreur { background: var(--pill-warn-bg); color: var(--pill-warn-ink); }
+.statut { background: var(--raised); color: var(--text); }
+.note { margin-top: 28px; color: var(--faint); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

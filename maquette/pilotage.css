@@ -1,0 +1,82 @@
+.pilotage {
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, .68fr);
+  gap: 1rem;
+  padding-top: clamp(1.25rem, 3vw, 2.75rem);
+  align-items: start;
+}
+
+.business h1 {
+  font-size: clamp(1.9rem, 4.7vw, 3.65rem);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.05;
+  text-wrap: balance;
+  margin-bottom: .55rem;
+}
+
+.business .btn { min-height: 2.65rem; }
+
+.pilotage-carte {
+  min-width: 0;
+  padding: clamp(.85rem, 2.4vw, 1.35rem);
+  background: linear-gradient(135deg, #0d1936, #091128);
+  border: 1px solid var(--rule);
+  border-radius: 1.15rem;
+}
+
+.pilotage-entete, .business-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .7rem;
+  flex-wrap: wrap;
+}
+.pilotage-entete h2, .business h2 { font-size: 1rem; font-weight: 600; }
+
+.pilotage-note { color: var(--muted); font-size: .8rem; }
+
+.pilotage-note { margin-top: .55rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pilotage-note:empty { display: none; }
+.business-liste { list-style: none; padding: 0; margin: .45rem 0; }
+
+.pilotage-entete a, .business a { color: var(--accent); text-underline-offset: .2em; }
+.pilotage-depenses { margin: .5rem 0 .85rem; }
+.pilotage-depenses div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--rule); padding: .45rem 0; }
+.pilotage-depenses dd { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pilotage-interrupteur { display: inline-flex; gap: .5rem; align-items: center; }
+.pilotage-interrupteur input { width: 1.15rem; height: 1.15rem; accent-color: #94d8ff; flex: none; }
+.business { padding-top: clamp(1.25rem, 3vw, 2.75rem); }
+.business-grille { display: grid; grid-template-columns: minmax(12rem, .65fr) minmax(0, 1.35fr); gap: 1rem; align-items: start; margin-top: .8rem; }
+.business-form { display: grid; gap: .7rem; margin-top: .7rem; }
+.business-form .btn { justify-self: start; }
+.business label:not(.pilotage-interrupteur) { display: grid; gap: .25rem; }
+.business input:not([type="checkbox"]), .business textarea, .business select {
+  font: inherit;
+  color: var(--text);
+  background: var(--ground);
+  border: 1px solid var(--control);
+  border-radius: .6rem;
+  width: 100%;
+  min-height: 2.45rem;
+  padding: .5rem .65rem;
+}
+.business textarea { resize: vertical; }
+.business details { margin-top: .75rem; }
+.business summary { cursor: pointer; color: var(--text); padding: .4rem 0; }
+.business-section { margin: .85rem 0; border-top: 1px solid var(--rule); padding-top: .55rem; }
+.business-section h3 { font-size: .9rem; font-weight: 600; }
+.business-liste li { display: flex; gap: .55rem; align-items: baseline; justify-content: space-between; padding: .33rem 0; overflow-wrap: anywhere; }
+.business-liste .btn { white-space: normal; height: auto; text-align: left; }
+#business-statut { color: var(--muted); margin: .3rem 0 .55rem; }
+#business-statut:empty { display: none; }
+@media (max-width: 1080px) {
+  .pilotage, .business-grille { grid-template-columns: minmax(0, 1fr); }
+
+}
+
+/* Briefing : « Actualiser » et « Écouter » côte à côte, à droite. */
+.pilotage-entete { gap: 8px; }
+
+/* L’état du micro se lit bien, juste sous la zone d’écriture. */

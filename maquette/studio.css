@@ -1,0 +1,94 @@
+/* Studio vidéo : même bleu nuit électrique que le reste d'Agora. Tout est
+   prévu pour un téléphone de 390 px sans débordement. */
+
+.studio-page { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.studio-carte { display: flex; flex-direction: column; gap: 12px; min-width: 0; background: var(--surface); border-radius: var(--radius-card); padding: 20px; }
+.studio-carte h2 { font-size: 15px; font-weight: 600; }
+.studio-carte h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.studio-note { color: var(--faint); font-size: 12px; }
+
+.studio-averti { color: var(--warning); font-size: 13px; }
+
+.studio-prix { font-size: 34px; font-weight: 500; line-height: 1.1; }
+.studio-prix small { display: block; font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.studio-lignes { display: flex; flex-direction: column; gap: 8px; }
+.studio-ligne { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; min-height: 24px; }
+.studio-label { color: var(--muted); }
+.studio-valeur { overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
+.studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.studio-actions .btn, .studio-bouton { min-height: 44px; height: auto; padding: 10px 20px; }
+
+/* Bouton rouge de suppression : jamais en dessous de 44 px. */
+.btn-danger { background: var(--negative); color: var(--sur-danger); }
+.btn-danger:hover { background: var(--negative); }
+.btn-danger:disabled { opacity: .6; cursor: progress; }
+
+/* Étapes de préparation. */
+.studio-etapes { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.studio-etape { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--raised); }
+.studio-etape-num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--survol); color: var(--muted); }
+.studio-etape.en-cours { box-shadow: inset 0 0 0 1px var(--accent); }
+.studio-etape.en-cours .studio-etape-num { background: var(--accent); color: var(--btn-texte); animation: studio-pulse 1.2s ease-in-out infinite; }
+.studio-etape.faite .studio-etape-num { background: var(--pill-pos-bg); color: var(--accent); }
+.studio-etape.en-erreur { box-shadow: inset 0 0 0 1px var(--negative); }
+.studio-etape-texte { min-width: 0; }
+.studio-etape-nom { font-size: 13px; font-weight: 500; }
+.studio-etape-duree { font-size: 12px; color: var(--muted); }
+
+@keyframes studio-pulse { 50% { opacity: .6; } }
+
+/* Formulaire de demande. */
+.studio-form { display: flex; flex-direction: column; gap: 14px; }
+.studio-champ { display: flex; flex-direction: column; gap: 6px; }
+.studio-champ label { color: var(--muted); font-size: 13px; }
+.studio-select, .studio-input, .studio-texte { width: 100%; min-height: 44px; background: var(--raised); color: var(--text); border: 1px solid transparent; border-radius: 14px; padding: 10px 14px; font: 500 14px "Inter", sans-serif; }
+.studio-texte { min-height: 96px; resize: vertical; font-weight: 400; }
+.studio-select:focus-visible, .studio-input:focus-visible, .studio-texte:focus-visible { border-color: var(--accent); }
+.studio-rangee { display: flex; flex-wrap: wrap; gap: 12px; }
+.studio-rangee .studio-champ { flex: 1 1 160px; min-width: 0; }
+
+/* Références d'image. */
+.studio-references { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-reference { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 12px; background: var(--raised); border-radius: 14px; }
+.studio-reference-nom { font-weight: 500; overflow-wrap: anywhere; }
+.studio-reference-role { color: var(--muted); font-size: 13px; }
+.studio-reference-intention { margin-left: auto; }
+
+/* Demandes lancées. */
+.studio-demandes { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.studio-demande { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--raised); border-radius: 14px; }
+.studio-demande-texte { overflow-wrap: anywhere; }
+.studio-demande-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--muted); font-size: 12px; }
+.studio-demande-meta .pill { margin-left: auto; }
+.studio-demande-fichier { color: var(--muted); font-size: 12px; }
+.studio-demande-fichier a { color: var(--accent); }
+.studio-demande-erreur { color: var(--negative); font-size: 12px; overflow-wrap: anywhere; }
+
+/* Autres machines. */
+.studio-autres { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-autre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; background: var(--raised); border-radius: 14px; }
+.studio-autre-nom { font-weight: 500; }
+.studio-autre-meta { color: var(--muted); font-size: 12px; }
+.studio-autre .btn { margin-left: auto; }
+
+/* Statut silencieux. */
+.studio-statut { min-height: 1.5em; color: var(--muted); }
+.studio-statut.erreur { color: var(--negative); }
+.studio-statut[role="status"] { color: var(--muted); }
+
+/* Bandeau rouge d'inactivité, sur toutes les pages. */
+.studio-bandeau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; background: var(--pill-neg-bg); color: var(--text); border-bottom: 1px solid var(--rule); }
+.studio-bandeau-texte { flex: 1 1 260px; font-size: 14px; }
+.studio-bandeau .btn { flex: none; min-height: 44px; height: auto; padding: 8px 18px; background: var(--btn-fond); color: var(--sur-danger); }
+
+@media (max-width: 640px) {
+  .studio-carte { padding: 16px; }
+  .studio-prix { font-size: 28px; }
+  .studio-valeur { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-etape.en-cours .studio-etape-num { animation: none; }
+}
+
+/* Un bloc marqué hidden reste caché, même s il a un display propre. */
+.studio-carte[hidden], .studio-bandeau[hidden], .studio-bouton[hidden], [class*="studio-"][hidden] { display: none !important; }

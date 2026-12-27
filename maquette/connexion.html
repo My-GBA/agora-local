@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion à Agora</title>
+<link rel="stylesheet" href="polices.css">
+<link rel="stylesheet" href="connexion.css">
+</head>
+<body>
+<main class="carte">
+  <a class="mark" href="/" aria-label="Agora, accueil">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--marque)"/><path d="M5 17h14M7 17V10M12 17V10M17 17V10M5 9l7-4 7 4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Agora
+  </a>
+  <h1>Connexion à Agora</h1>
+  <p class="intro">Entre ton mot de passe Agora.</p>
+
+  <form id="connexion">
+    <label for="mot-de-passe">Mot de passe</label>
+    <div class="champ-mdp">
+      <input id="mot-de-passe" name="mot-de-passe" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required autofocus>
+      <button class="voir" id="voir" type="button" aria-pressed="false" aria-controls="mot-de-passe">Afficher</button>
+    </div>
+    <button class="btn" id="valider" type="submit">Se connecter</button>
+  </form>
+
+  <p class="erreur" id="erreur" role="alert" hidden></p>
+  <p class="note">Agora · sur ton ordinateur</p>
+</main>
+<script src="connexion.js"></script>
+</body>
+</html>

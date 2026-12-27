@@ -1,0 +1,51 @@
+#commandes {
+  position: fixed;
+  inset: min(12dvh, 100px) 0 auto;
+  margin: 0 auto;
+  width: min(500px, calc(100% - 24px));
+  max-height: 78dvh;
+  overflow: auto;
+  padding: clamp(14px, 4vw, 26px);
+  border: 1px solid var(--control);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px #0008;
+}
+
+#commandes::backdrop { background: #020615c9; }
+.commandes-entete { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.commandes-entete h2 { font-size: 20px; font-weight: 600; }
+
+#filtre-commandes {
+  display: block;
+  width: 100%;
+  margin: 16px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+#filtre-commandes::placeholder { color: var(--muted); }
+#liste-commandes { list-style: none; display: grid; gap: 4px; }
+
+#liste-commandes button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+#liste-commandes button:hover,
+#liste-commandes button:focus-visible { background: var(--raised); }
+#commandes-vide { color: var(--muted); padding: 12px; }

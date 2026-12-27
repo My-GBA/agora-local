@@ -1,0 +1,30 @@
+/* Photos et vidéos dans la conversation d'Agora. */
+
+.msg-medias { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; width: 100%; max-width: 640px; }
+.msg-media { margin: 0; background: var(--creux); border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
+.msg-media-visuel { display: block; width: 100%; max-height: 420px; object-fit: contain; background: var(--creux); }
+audio.msg-media-visuel { height: 56px; padding: 8px; }
+.msg-media-legende { padding: 10px 14px 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.msg-media-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 14px; }
+.msg-media-actions .btn { min-height: 44px; height: auto; padding: 8px 16px; font-size: 13px; white-space: normal; text-align: center; justify-content: center; }
+.msg-joint { margin-top: 2px; color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+.msg-joint a { color: var(--accent); }
+
+/* Le média joint au prochain message, au-dessus de la zone de saisie. */
+.media-joint { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 14px; margin-bottom: 10px; background: var(--creux); border: 1px solid var(--control); border-radius: 12px; color: var(--muted); }
+.media-joint[hidden] { display: none; }
+.media-joint-texte { overflow-wrap: anywhere; }
+
+/* « Ouvrir en grand » : une fenêtre au-dessus de la page, fermable au clavier. */
+.media-grand { border: 0; padding: 16px; border-radius: 18px; background: var(--surface); color: var(--text); width: min(96vw, 1200px); max-width: 1200px; }
+.media-grand::backdrop { background: rgba(2, 6, 18, .82); }
+.media-grand-corps { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 12px; }
+.media-grand-corps .msg-media-visuel { width: auto; max-width: 100%; max-height: 78vh; border-radius: 12px; }
+.media-grand-lien { color: var(--accent); }
+.media-grand > .btn { min-height: 44px; }
+
+@media (max-width: 640px) {
+  .msg { max-width: 100%; }
+  .msg-medias { max-width: 100%; }
+  .msg-media-actions .btn { flex: 1 1 auto; }
+}
