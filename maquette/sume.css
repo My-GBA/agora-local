@@ -32,3 +32,5 @@
 .sume-erreur { margin-top: 6px; color: var(--negative); font-size: 14px; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .sume-onglets { width: 100%; } .sume-onglets button { flex: 1; padding: 8px 6px; } }
 @media (prefers-reduced-motion: reduce) { .sume-attente { animation: none; } }
+.v3-panneau > p + .sume-form { margin-top: 16px; }
+@media (prefers-color-scheme: dark) { .sume-onglets { background: var(--creux); } .sume-onglets button[aria-selected="true"] { background: var(--raised); } }
