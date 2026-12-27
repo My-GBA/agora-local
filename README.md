@@ -12,9 +12,28 @@ Agora tourne sur ton ordinateur, avec tes propres clés. Il n'y a ni compte Agor
 | --- | --- |
 | **Installer** | [Mac](#sur-mac) · [Windows](#sur-windows) · [Linux](#sur-linux) · [avec Claude Code ou Codex](#avec-claude-code-ou-codex) |
 | **Commencer** | [Première ouverture](#première-ouverture) · [Quelle clé choisir ?](#quelle-clé-choisir-) |
+| **En vidéo** | [Installer Agora](#installer-agora-en-vidéo) · [Utiliser Sume](#utiliser-sume-en-vidéo) |
 | **Un problème ?** | [Les réponses](#un-problème-) |
 
 > Projet indépendant. Agora n'est pas un produit d'Anthropic, OpenAI, Google, DeepSeek, Alibaba ou OpenRouter, et n'est pas soutenu par eux. Leurs noms servent seulement à dire quelles IA marchent ici.
+
+## Les vidéos
+
+### Installer Agora, en vidéo
+
+Tout, pas à pas : Mac, Windows, Linux, la première clé et la première question. 6 min 30, en français, avec la voix.
+
+https://github.com/user-attachments/assets/0ef0d27c-d535-46f1-9fd7-097fd431726d
+
+[Télécharger en haute qualité](https://github.com/My-GBA/agora-local/releases/download/videos/agora-installer.mp4)
+
+### Utiliser Sume, en vidéo
+
+Créer des images et des vidéos, choisir un modèle, louer une carte graphique, et ce qu'on ne peut pas faire. 5 min 37, en français, avec la voix. La vidéo parle du lien affilié de Sume : l'auteur d'Agora peut toucher une commission.
+
+https://github.com/user-attachments/assets/4001b4db-d592-4d4a-b8e5-a8a52c088445
+
+[Télécharger en haute qualité](https://github.com/My-GBA/agora-local/releases/download/videos/agora-sume.mp4)
 
 ## Installer
 
@@ -141,7 +160,7 @@ Tout est vide au départ. Tu ajoutes ce que tu veux. Une page n'est pas dans le 
 - **Tableau de bord** : tes dépenses quand le prix est connu, tes tâches et tes publications.
 - **Mes skills** : des modes d'emploi pour tes IA. Quatre exemples sont là.
 - **Contenu** : tes idées et ton calendrier de publications.
-- **Studio Sume** : images, vidéos et cartes graphiques avec ton compte [Sume](https://www.sume.com/a/96jykdc9gz) (lien affilié : l'auteur d'Agora peut toucher une commission). Tu vois le prix avant chaque création, et rien ne part sans ton accord. Une machine s'arrête seule si personne ne s'en sert, et toujours à la durée maximale choisie.
+- **Studio Sume** : images, vidéos et cartes graphiques avec ton compte [Sume](https://www.sume.com/a/96jykdc9gz) (lien affilié : l'auteur d'Agora peut toucher une commission). Tu vois le prix avant chaque création, et rien ne part sans ton accord. Une machine s'arrête seule si personne ne s'en sert, et toujours à la durée maximale choisie. [Voir la vidéo](#utiliser-sume-en-vidéo).
 - **Studio RunPod** : images et vidéos sur une carte graphique louée. Il te faut une clé RunPod, du crédit, un stockage réseau de 100 Go ou plus, et Maestro installé avec Pinokio. RunPod facture tant que la machine existe : supprime-la quand tu as fini.
 - **Google Colab** : du code sur une machine Google. Un bouton installe leur outil (environ 800 Mo, dans le dossier d'Agora), puis tu connectes ton compte. **C'est payant** : Google demande des unités Colab achetées chez lui. Sur Mac et Linux seulement : Google ne propose pas cet outil pour Windows.
 - **Terminal** : le vrai terminal de ton ordinateur. Sur Mac et Linux, il a besoin de Python 3. Sur Windows, rien à installer. Les IA n'y ont pas accès.
