@@ -10,7 +10,7 @@ Agora tourne sur ton ordinateur, avec tes propres clés. Il n'y a ni compte Agor
 
 | | |
 | --- | --- |
-| **Installer** | [Mac](#sur-mac) · [Windows](#sur-windows) · [Linux](#sur-linux) |
+| **Installer** | [Mac](#sur-mac) · [Windows](#sur-windows) · [Linux](#sur-linux) · [avec Claude Code ou Codex](#avec-claude-code-ou-codex) |
 | **Commencer** | [Première ouverture](#première-ouverture) · [Quelle clé choisir ?](#quelle-clé-choisir-) |
 | **Un problème ?** | [Les réponses](#un-problème-) |
 
@@ -18,7 +18,9 @@ Agora tourne sur ton ordinateur, avec tes propres clés. Il n'y a ni compte Agor
 
 ## Installer
 
-Compte environ dix minutes. Il te faut deux choses gratuites : **Node.js** (le programme qui fait tourner Agora) et **le dossier d'Agora**.
+**Tu as déjà Claude Code ou Codex sur ton ordinateur ?** L'IA peut l'installer à ta place : [prends le raccourci](#avec-claude-code-ou-codex).
+
+Sinon, compte environ dix minutes. Il te faut deux choses gratuites : **Node.js** (le programme qui fait tourner Agora) et **le dossier d'Agora**.
 
 **[Télécharger Agora (ZIP)](https://github.com/My-GBA/agora-local/archive/refs/heads/main.zip)**
 
@@ -61,6 +63,32 @@ Une fenêtre de texte s'ouvre : c'est gagné. Passe à la [première ouverture](
 3. Fais un clic droit sur **Ouvrir Agora.sh**, puis **Exécuter comme un programme**.
 
 Une fenêtre de texte s'ouvre : c'est gagné. Si le menu n'a pas cette ligne, regarde [Un problème ?](#un-problème-).
+
+### Avec Claude Code ou Codex
+
+C'est le raccourci, si tu as déjà l'un des deux sur ton ordinateur. Le site ChatGPT tout seul ne suffit pas : il ne peut rien installer chez toi.
+
+1. Ouvre Claude Code ou Codex et colle cette phrase :
+
+   ```text
+   Installe Agora sur mon ordinateur depuis https://github.com/My-GBA/agora-local et explique-moi chaque étape.
+   ```
+
+2. L'IA télécharge Agora et vérifie Node.js. Quand elle te demande ton accord, lis avant d'accepter.
+3. À la fin, ouvre toi-même **Ouvrir Agora**, dans le dossier qu'elle t'indique. Passe à la [première ouverture](#première-ouverture).
+
+Ne donne jamais ton mot de passe ni tes clés dans la discussion : tape-les seulement dans Agora.
+
+<details>
+<summary>Consignes pour l'IA qui installe</summary>
+
+- Range le dossier dans un endroit durable du dossier personnel, pas dans un dossier temporaire.
+- Il faut Node.js 22 ou plus récent. S'il manque, explique comment l'installer et demande l'accord avant. Il n'y a rien d'autre à installer : pas de `npm install`.
+- Ne lance ni les tests ni la démonstration : ils servent à ceux qui changent le code.
+- Ne choisis pas le mot de passe et ne demande ni mot de passe ni clé. La première ouverture se fait par la personne, dans une vraie fenêtre de texte.
+- Termine avec le chemin du dossier et le fichier à ouvrir : `Ouvrir Agora.command` sur Mac (double-clic), `Ouvrir Agora.cmd` sur Windows (double-clic), `Ouvrir Agora.sh` sur Linux (clic droit, puis **Exécuter comme un programme**).
+
+</details>
 
 ## Première ouverture
 
