@@ -36,9 +36,14 @@ test("sans compte : rien ne part", async () => {
 
 test("les réglages d'un modèle sont lus, image comme vidéo", async () => {
   assert.equal((await sume.modeles("image")).modeles.length, 2);
-  const v = await sume.modele("seedance-2.6");
+  assert.equal((await sume.modeles("video")).modeles.length, 2, "un doublage n'a pas sa place ici");
+  const v = (await sume.modeles("video")).modeles[0];
   assert.deepEqual([v.formats, v.tailles, v.durees, v.premiereImage, v.son], [["16:9", "9:16", "1:1"], ["480p", "720p", "1080p"], [5, 10, 15], true, true]);
-  assert.deepEqual((await sume.modele("google/nano-banana-3")).tailles, ["1K", "2K", "4K"]);
+  const [nano, gpt] = (await sume.modeles("image")).modeles;
+  assert.deepEqual([nano.tailles, nano.image, gpt.qualites, gpt.image], [["1K", "2K", "4K"], true, ["low", "medium", "high"], false]);
+  const avant = appels("models_explore").length;
+  await sume.modeles("image");
+  assert.equal(appels("models_explore").length, avant, "gardé une heure");
 });
 
 test("une création : devis, accord, une seule fois, jamais plus cher", async () => {

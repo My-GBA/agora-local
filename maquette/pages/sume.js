@@ -11,8 +11,18 @@
   const MACHINES = "https://www.sume.com/gpu";
   /* Montrés en premier ; tous les autres modèles de Sume suivent. */
   const CONSEILLES = {
-    image: ["google/nano-banana-3", "openai/gpt-image-2.6", "google/nano-banana-pro", "bytedance/seedream-5.5"],
+    image: ["google/nano-banana-3", "openai/gpt-image-2.6", "google/nano-banana-pro", "bytedance-seed/seedream-5.5"],
     video: ["seedance-2.6", "seedance-2.6-flash", "kling-4.5-preview", "happywan"]
+  };
+  const AIDES = {
+    "google/nano-banana-3": "Le plus récent de Google. Accepte des images de départ.",
+    "openai/gpt-image-2.6": "Photos, et textes exacts écrits dans l'image.",
+    "google/nano-banana-pro": "Photos de produits et miniatures de vidéos.",
+    "bytedance-seed/seedream-5.5": "Garder le même personnage d'une image à l'autre.",
+    "seedance-2.6": "Le choix habituel de Sume, avec du son.",
+    "seedance-2.6-flash": "La version Flash de Seedance 2.6, avec du son.",
+    "kling-4.5-preview": "Dessins animés et plans longs, avec du son.",
+    happywan: "Plans de 2 à 45 secondes, avec du son."
   };
   const ONGLETS = [["image", "Image"], ["video", "Vidéo"], ["gpu", "Machines"]];
   const ETATS_MACHINE = { requested: "Demandée", waiting_for_gpu: "Attend une carte", starting: "Démarre", ready: "Allumée", stopping: "S'arrête" };
@@ -186,18 +196,15 @@
       if (m.image) depart.append(creer("p", "note-note", "Elle part chez Sume quand tu demandes le prix."));
     }
 
-    async function charger(id) {
-      const moi = s;
+    function charger(id) {
       m.modele = id;
-      voir.disabled = true;
       champs = {};
       rangee.replaceChildren();
-      aide.textContent = "";
-      fiche = null;
-      const recu = s.fiches[id] ??= await appeler(`/modele?id=${encodeURIComponent(id)}`);
-      if (moi !== s || m.modele !== id) return;
-      fiche = recu;
-      aide.textContent = fiche.aide;
+      fiche = s.modeles[type].find((x) => x.id === id);
+      aide.textContent = AIDES[id] ?? "";
+      /* Certains modèles ne partent jamais d'une image : elle attend, sans être envoyée. */
+      depart.hidden = !fiche.image;
+      dessinerDepart();
       const ajouter = (nom, libelle, options, defaut) => {
         if (!options.length) return;
         const [l, sel] = choix(libelle, options, m.reglages[nom] ?? defaut);
@@ -205,8 +212,8 @@
         champs[nom] = sel;
         rangee.append(l);
       };
-      ajouter("format", "Format", fiche.formats.map((v) => [v, { "16:9": "16:9 (large)", "9:16": "9:16 (téléphone)", "1:1": "1:1 (carré)", auto: "Automatique", adaptive: "Automatique" }[v] ?? v]), "16:9");
-      ajouter("taille", "Taille", fiche.tailles.map((v) => [v, v]), type === "video" ? "720p" : undefined);
+      ajouter("format", "Format", fiche.formats.filter((v) => v !== "adaptive" || !fiche.formats.includes("auto")).map((v) => [v, { "16:9": "16:9 (large)", "9:16": "9:16 (téléphone)", "1:1": "1:1 (carré)", auto: "Automatique", adaptive: "Automatique" }[v] ?? v]), "16:9");
+      ajouter("taille", "Taille", fiche.tailles.map((v) => [v, v]), type === "video" ? "720p" : fiche.taille ?? "1K");
       if (type === "video") ajouter("duree", "Durée", fiche.durees.map((v) => [v, `${v} secondes`]), 5);
       else ajouter("qualite", "Qualité", fiche.qualites.map((v) => [v, QUALITES[v] ?? v]), "medium");
       if (type === "video" && fiche.son) {
@@ -224,7 +231,7 @@
         throw new Error("Écris d'abord ce que tu veux voir.");
       }
       const d = {
-        type, modele: m.modele, demande: demande.value, image: m.image, premiereImage: fiche?.premiereImage === true,
+        type, modele: m.modele, demande: demande.value, image: fiche.image ? m.image : null, premiereImage: fiche?.premiereImage === true,
         ...Object.fromEntries(Object.entries(champs).map(([nom, c]) => [nom, c.type === "checkbox" ? c.checked : c.value]))
       };
       const avant = JSON.stringify([m.demande, m.modele, m.image, m.reglages]);
@@ -252,8 +259,7 @@
       zone.querySelector("button, a").focus();
     }
 
-    modele.addEventListener("change", () => { dire(); charger(modele.value).catch(direErreur); });
-    dessinerDepart();
+    modele.addEventListener("change", () => { dire(); charger(modele.value); });
     (async () => {
       const moi = s;
       const liste = s.modeles[type] ??= (await appeler(`/modeles?type=${type}`)).modeles;
@@ -270,7 +276,7 @@
       if (m.modele) modele.value = m.modele;
       if (modele.selectedIndex < 0) modele.selectedIndex = 0;
       modele.disabled = false;
-      await charger(modele.value);
+      charger(modele.value);
     })().catch(direErreur);
     return p;
   }
@@ -397,7 +403,7 @@
 
     function dessinerForme(types) {
       if (!types.length) return f.replaceChildren(creer("p", "", "Sume ne propose aucune machine pour l'instant."));
-      const [lt, type] = choix("Machine", types.map((t) => [t.id, { blender: "Blender (3D, avec écran)", compute: "Calcul (code et modèles)" }[t.id] ?? t.nom]));
+      const [lt, type] = choix("Machine", types.map((t) => [t.id, { blender: "Blender (3D, avec écran)", compute: "Calcul (code et modèles)", desktop: "Bureau Linux (avec écran)", artcraft: "Artcraft (avec écran)" }[t.id] ?? t.nom]));
       const [lc, carte] = choix("Carte graphique", []);
       const [lh, heures] = choix("Durée maximale", [1, 2, 4, 8, 12, 24].map((h) => [h, `${h} h`]), 1);
       const [lp, pause] = choix("Arrêt si personne ne s'en sert", [5, 10, 15, 30, 60].map((v) => [v, `après ${v} minutes`]), 10);
@@ -545,7 +551,7 @@
     page.append(tete, creer("p", "v3-sous", "Images, vidéos et cartes graphiques. Tu vois toujours le prix avant de payer."), message, corps);
     zone.replaceChildren(page);
     /* Ce qui est écrit reste si on change de page, jusqu'à la fermeture. */
-    s = { page, zone: corps, solde, message, modeles: s?.modeles ?? {}, fiches: s?.fiches ?? {}, memoire: s?.memoire ?? {} };
+    s = { page, zone: corps, solde, message, modeles: s?.modeles ?? {}, memoire: s?.memoire ?? {} };
     let retour = null;
     try {
       retour = JSON.parse(sessionStorage.getItem("agora-connexion") ?? "null");

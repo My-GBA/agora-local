@@ -203,7 +203,6 @@ export function creerRoutes(contexte) {
 
   route("GET", "/api/sume", () => sume.etat());
   route("GET", "/api/sume/modeles", ({ url }) => sume.modeles(url.searchParams.get("type")));
-  route("GET", "/api/sume/modele", ({ url }) => sume.modele(url.searchParams.get("id")));
   route("GET", "/api/sume/creations", () => sume.creations());
   route("GET", "/api/sume/gpu", () => sume.gpu());
   for (const action of ["prix", "creer", "retirer", "louer", "arreter", "ouvrir"]) {

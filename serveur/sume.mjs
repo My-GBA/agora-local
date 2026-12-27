@@ -10,6 +10,7 @@ import { ErreurHttp } from "./http.mjs";
 
 const ID = "sume";
 const DEVIS_MS = 10 * 60_000;
+const CATALOGUE_MS = 60 * 60_000;
 const CREATIONS_MAX = 60;
 const OUTILS = {
   image: { prix: "estimate_image_cost", creer: "generate_image", routeur: "sume/image-router" },
@@ -38,20 +39,36 @@ function chezSume(adresse) {
 /* Sume range sa réponse à des profondeurs différentes selon l'outil. */
 const deballer = (r) => r?.response?.data ?? r?.response ?? r ?? {};
 
-/* Les valeurs permises d'un réglage : la forme change entre images et vidéos. */
-function valeurs(details, nom) {
-  const directe = details[`supported_${nom}s`];
-  if (Array.isArray(directe)) return directe;
-  const p = details.supported_parameters ?? details.parameters;
-  const fiche = Array.isArray(p) ? p.find((x) => x?.name === nom || x?.id === nom) : p?.[nom];
-  const liste = Array.isArray(fiche) ? fiche : fiche?.values ?? fiche?.enum ?? fiche?.options;
-  return Array.isArray(liste) ? liste.map((v) => (v && typeof v === "object" ? v.value ?? v.id : v)).filter((v) => ["string", "number"].includes(typeof v)) : [];
+/* Un modèle vu par la page. Sume décrit une image par une liste de réglages, et
+   une vidéo par une fiche. Un modèle qui exige une autre pièce (une vidéo à
+   modifier, un son, une image à agrandir) n'a pas sa place ici : null. */
+function ficheDe({ model = {}, details = {}, parameters = [] }, type) {
+  const reglage = (nom) => (Array.isArray(parameters) ? parameters.find((p) => p?.field === nom) : null) ?? {};
+  const liste = (v) => (Array.isArray(v) ? v.filter((x) => ["string", "number"].includes(typeof x)) : []);
+  const f = { id: String(model.id ?? ""), nom: texte(model.name ?? model.id, 80) };
+  if (type === "image") {
+    const images = reglage("input_references");
+    Object.assign(f, {
+      formats: liste(reglage("aspect_ratio").values).map(String), tailles: liste(reglage("resolution").values).map(String),
+      qualites: liste(reglage("quality").values).map(String), durees: [], taille: reglage("resolution").default ?? null,
+      image: Number(images.max) > 0, premiereImage: false, son: false
+    });
+    return f.id && f.formats.length && !(Number(images.min) > 0) ? f : null;
+  }
+  const premiereImage = liste(details.supported_frame_images).includes("first_frame");
+  Object.assign(f, {
+    formats: liste(details.supported_aspect_ratios).map(String), tailles: liste(details.supported_resolutions).map(String),
+    durees: liste(details.supported_durations).map(Number).filter(Number.isInteger), qualites: [], taille: null,
+    premiereImage, image: premiereImage || liste(details.supported_input_references).includes("image_url"), son: details.generate_audio === true
+  });
+  return f.id && f.formats.length && f.durees.length ? f : null;
 }
 
 export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.fetch, maintenant = Date.now, envoiLibre = false }) {
   const fichier = join(dossier, "creations.json");
   let fiches = null;
   const devis = new Map();
+  const catalogue = new Map();
   const suivis = new Map();
   let demarrage = false;
   let louerIncertain = null;
@@ -84,21 +101,36 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     return type;
   };
 
-  async function modeles(type) {
-    const r = deballer(await appeler("models_explore", { action: "list", type: typeValide(type), limit: 100 }));
-    const liste = r.models ?? r.data ?? r.candidates ?? [];
-    return { modeles: liste.filter((m) => typeof m?.id === "string").map((m) => ({ id: m.id, nom: texte(m.name ?? m.id, 80), aide: texte(m.purpose ?? m.description, 300) })) };
+  /* Toutes les fiches d'un coup, gardées une heure : la liste ne montre que des
+     modèles qui marchent avec cette page. */
+  async function lireModeles(type) {
+    const r = deballer(await appeler("models_explore", { action: "list", type, limit: 100 }));
+    const ids = (r.models ?? []).map((m) => m?.id).filter((id) => typeof id === "string");
+    const fiches = new Map();
+    const reste = [...ids];
+    let souci = null;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      for (let id = reste.shift(); id; id = reste.shift()) {
+        try {
+          const f = ficheDe(deballer(await appeler("models_explore", { action: "get", model_id: id })), type);
+          if (f) fiches.set(id, f);
+        } catch (erreur) { souci = erreur; }
+      }
+    }));
+    if (!fiches.size) throw souci ?? refus(502, "Sume n'a donné aucun modèle.");
+    return { complet: !souci, modeles: ids.map((id) => fiches.get(id)).filter(Boolean) };
   }
 
-  async function modele(id) {
-    const r = deballer(await appeler("models_explore", { action: "get", model_id: texte(id, 128) }));
-    const d = { ...r.model, ...r.details };
-    return {
-      id: d.id ?? id, nom: texte(d.name ?? id, 80), aide: texte(d.purpose ?? d.description, 400),
-      formats: valeurs(d, "aspect_ratio").map(String), tailles: valeurs(d, "resolution").map(String),
-      durees: valeurs(d, "duration").map(Number).filter(Number.isInteger), qualites: valeurs(d, "quality").map(String),
-      premiereImage: valeurs(d, "frame_image").includes("first_frame"), son: d.generate_audio === true
-    };
+  async function modeles(type) {
+    typeValide(type);
+    const garde = catalogue.get(type);
+    if (garde && maintenant() - garde.quand < CATALOGUE_MS) return { modeles: (await garde.promesse).modeles };
+    const promesse = lireModeles(type);
+    catalogue.set(type, { quand: maintenant(), promesse });
+    /* Une lecture ratée, même en partie, est refaite la prochaine fois. */
+    const oublier = () => { if (catalogue.get(type)?.promesse === promesse) catalogue.delete(type); };
+    promesse.then((l) => { if (!l.complet) oublier(); }, oublier);
+    return { modeles: (await promesse).modeles };
   }
 
   /* L'image de départ part chez Sume seulement quand la personne l'a choisie. */
@@ -315,5 +347,5 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     return { adresse };
   }
 
-  return { etat, modeles, modele, prix, creer, creations, retirer, gpu, louer, arreter, ouvrir };
+  return { etat, modeles, prix, creer, creations, retirer, gpu, louer, arreter, ouvrir };
 }
