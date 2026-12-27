@@ -20,5 +20,10 @@
     resultat = { texte: "Agora ne répond pas. Recommence.", souci: true };
   }
   try { sessionStorage.setItem("agora-connexion", JSON.stringify(resultat)); } catch { /* sans message */ }
-  location.replace("/#/connexions");
+  let page = "connexions";
+  try {
+    if (sessionStorage.getItem("agora-connexion-page") === "sume") page = "sume";
+    sessionStorage.removeItem("agora-connexion-page");
+  } catch { /* la page habituelle */ }
+  location.replace(`/#/${page}`);
 })();

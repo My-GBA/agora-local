@@ -5,7 +5,7 @@
 import { envoyerFichier } from "./envoi.mjs";
 import { randomBytes } from "node:crypto";
 import { chmodSync, createReadStream, mkdirSync, realpathSync, statSync } from "node:fs";
-import { readdir, realpath, stat, unlink, writeFile } from "node:fs/promises";
+import { readdir, readFile, realpath, stat, unlink, writeFile } from "node:fs/promises";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 export const PREFIXE_URL = "/api/media/";
@@ -218,7 +218,10 @@ export function creerMedias({ dossier, env = process.env }) {
     return entree(fichier);
   }
 
-  return { tailleMax, parMessage, enregistrerOctets, depuisTexte, depuisReference, servir };
+  /* Les octets d'un média déjà validé par depuisReference(). */
+  const lire = (media) => readFile(media.chemin);
+
+  return { tailleMax, parMessage, enregistrerOctets, depuisTexte, depuisReference, lire, servir };
 }
 
 /* « bytes=debut-fin », « bytes=debut- » ou « bytes=-fin ». null : pas d'en-tête.

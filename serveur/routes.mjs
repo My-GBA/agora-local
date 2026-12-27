@@ -18,7 +18,7 @@ const ID_INVALIDE = "L'identifiant de la conversation est invalide.";
 export function creerRoutes(contexte) {
   const {
     env, config, sessions, verifierMotDePasse, coffre, preuve, conversations, conversationsEnCours, pilotage, carnets,
-    cles, connexions, colab, skills, studio, terminal, reglages, medias, pieces, suivis, maintenant
+    cles, connexions, colab, skills, studio, sume, terminal, reglages, medias, pieces, suivis, maintenant
   } = contexte;
   const routes = [];
   const route = (methode, chemin, faire, options = {}) => routes.push({ methode, segments: chemin.split("/"), faire, ...options });
@@ -200,6 +200,24 @@ export function creerRoutes(contexte) {
     if (!Object.hasOwn(actionsColab, action)) throw refus(404, "Action Colab inconnue.");
     return (await actionsColab[action](corps)) ?? { ok: true };
   }, { limite: 400_000 });
+
+  route("GET", "/api/sume", () => sume.etat());
+  route("GET", "/api/sume/modeles", ({ url }) => sume.modeles(url.searchParams.get("type")));
+  route("GET", "/api/sume/modele", ({ url }) => sume.modele(url.searchParams.get("id")));
+  route("GET", "/api/sume/creations", () => sume.creations());
+  route("GET", "/api/sume/gpu", () => sume.gpu());
+  for (const action of ["prix", "creer", "retirer", "louer", "arreter", "ouvrir"]) {
+    route("POST", `/api/sume/${action}`, ({ corps }) => sume[action](corps), { limite: 40_000 });
+  }
+  /* Une image choisie sur l'ordinateur, rangée dans Agora. Elle part chez Sume
+     seulement au moment de demander le prix. */
+  route("POST", "/api/sume/image", async ({ requete }) => {
+    const extension = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" }[String(requete.headers["content-type"] ?? "").split(";")[0]];
+    if (!extension) throw refus(415, "Choisis une image PNG, JPG ou WebP.");
+    const media = await medias.enregistrerOctets(`depart.${extension}`, await lireOctets(requete, TAILLE_PIECE_MAX, "Cette image dépasse 30 Mo."), "moi");
+    if (!media) throw refus(400, "Cette image est vide.");
+    return { url: media.url };
+  }, { octets: true });
 
   route("GET", "/api/studio/offre", ({ requete, reponse }) => studio.offre(requete, reponse));
   route("GET", "/api/studio/etat", ({ requete, reponse }) => studio.etat(requete, reponse));

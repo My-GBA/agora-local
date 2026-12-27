@@ -110,6 +110,7 @@ Tout est vide au départ. Tu ajoutes ce que tu veux. Une page n'est pas dans le 
 - **Tableau de bord** : tes dépenses quand le prix est connu, tes tâches et tes publications.
 - **Mes skills** : des modes d'emploi pour tes IA. Quatre exemples sont là.
 - **Contenu** : tes idées et ton calendrier de publications.
+- **Studio Sume** : images, vidéos et cartes graphiques avec ton compte [Sume](https://www.sume.com/a/96jykdc9gz) (lien affilié : l'auteur d'Agora peut toucher une commission). Tu vois le prix avant chaque création, et rien ne part sans ton accord. Une machine s'arrête seule si personne ne s'en sert, et toujours à la durée maximale choisie.
 - **Studio RunPod** : images et vidéos sur une carte graphique louée. Il te faut une clé RunPod, du crédit, un stockage réseau de 100 Go ou plus, et Maestro installé avec Pinokio. RunPod facture tant que la machine existe : supprime-la quand tu as fini.
 - **Google Colab** : du code sur une machine Google. Un bouton installe leur outil (environ 800 Mo, dans le dossier d'Agora), puis tu connectes ton compte. **C'est payant** : Google demande des unités Colab achetées chez lui. Sur Mac et Linux seulement : Google ne propose pas cet outil pour Windows.
 - **Terminal** : le vrai terminal de ton ordinateur. Sur Mac et Linux, il a besoin de Python 3. Sur Windows, rien à installer. Les IA n'y ont pas accès.

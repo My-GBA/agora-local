@@ -2,13 +2,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 
-export async function lancerFauxMcp({ inscription = true, dureeAcces = 3600, titreCreer = "Créer un design" } = {}) {
+export async function lancerFauxMcp({ inscription = true, dureeAcces = 3600, titreCreer = "Créer un design", outils: outilsFournis = null, repondre = null } = {}) {
   const journal = { appels: [], revoques: [], renouvelles: 0, inscrits: 0, autorisations: [] };
   const codes = new Map();
   const acces = new Set();
   const renouvellements = new Set();
   const reglage = { inscription, dureeAcces, coupe: false };
-  const outils = [
+  const outils = outilsFournis ?? [
     { name: "chercher_designs", title: "Chercher un design", description: "Cherche dans tes designs.", annotations: { readOnlyHint: true }, inputSchema: { type: "object", properties: { query: { type: "string" } } } },
     { name: "creer_design", title: titreCreer, description: "Crée un nouveau design.", inputSchema: { type: "object", properties: { titre: { type: "string" } }, required: ["titre"] } },
     { name: "effacer_design", title: "Effacer un design", description: "Efface un design.", annotations: { destructiveHint: true }, inputSchema: { type: "object", properties: { id: { type: "string" } } } }
@@ -62,7 +62,7 @@ export async function lancerFauxMcp({ inscription = true, dureeAcces = 3600, tit
     journal.appels.push(m.params);
     /* Un flux qui reste ouvert après la réponse, comme certains services. */
     reponse.writeHead(200, { "content-type": "text/event-stream" });
-    reponse.write(`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: `Fait : ${m.params.name}` }] } })}\n\n`);
+    reponse.write(`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: repondre ? JSON.stringify(repondre(m.params.name, m.params.arguments ?? {})) : `Fait : ${m.params.name}` }] } })}\n\n`);
   });
   await new Promise((fin) => serveur.listen(0, "127.0.0.1", fin));
   return {

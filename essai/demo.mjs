@@ -11,6 +11,7 @@ import { ecrirePrive } from "../serveur/disque.mjs";
 import { hacherMotDePasse } from "../serveur/mot-de-passe.mjs";
 import { creerServeur } from "../serveur/serveur.mjs";
 import { lancerFauxMcp } from "./faux-mcp.mjs";
+import { creerFauxSume } from "./faux-sume.mjs";
 
 const port = Number(process.argv[2] ?? 8790);
 const base = mkdtempSync(join(tmpdir(), "agora-demo-"));
@@ -96,6 +97,8 @@ async function lancerCommande({ commande, entree, surLigne, signal, env: envIA }
 
 /* Tous les services de l'essai sont faux : ils mènent au même faux service. */
 const faux = await lancerFauxMcp();
+const sume = creerFauxSume();
+const fauxSume = await lancerFauxMcp(sume);
 const fauxCanva = await lancerFauxMcp({ inscription: false });
 /* Le mot de passe de l'essai est public : pas de vrai terminal ici. */
 const sansTerminal = {
@@ -107,9 +110,11 @@ const sansTerminal = {
   fermer: () => false
 };
 const serveur = creerServeur({
-  connexionsOptions: { local: true, catalogue: CATALOGUE.map((s) => ({ ...s, portee: undefined, url: s.id === "canva" ? fauxCanva.adresse : faux.adresse })) },
+  connexionsOptions: { local: true, catalogue: CATALOGUE.map((s) => ({ ...s, portee: undefined, url: s.id === "canva" ? fauxCanva.adresse : s.id === "sume" ? fauxSume.adresse : faux.adresse })) },
   env, configuration: lireConfiguration(env), lancerCommande, terminal: sansTerminal,
   fetchImpl: async (adresse, options) => {
+    const deSume = await sume.reseau(adresse, options);
+    if (deSume) return deSume;
     if (String(adresse).endsWith("openrouter.ai/api/v1/models")) return fetch(adresse, options);
     /* « Mes clés » : une clé qui contient « fausse » est refusée. */
     if (!options?.body) return new Response("{}", { status: /fausse/.test(JSON.stringify(options?.headers)) ? 401 : 200 });

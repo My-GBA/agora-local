@@ -14,6 +14,9 @@ export const CATALOGUE = [
     portee: "openid profile read-mcp read-repos" },
   { id: "stripe", nom: "Stripe", aide: "Tes paiements et tes clients.", url: "https://mcp.stripe.com" },
   { id: "make", nom: "Make", aide: "Tes automatisations.", url: "https://mcp.make.com" },
+  /* Sume dépense de l'argent : une IA y lit seulement. Créer ou louer se fait
+     dans la page « Studio Sume », avec le prix sous les yeux. */
+  { id: "sume", nom: "Sume", aide: "Images, vidéos et cartes graphiques, dans « Studio Sume ».", url: "https://mcp.sume.com/mcp", iaLecture: true },
   { id: "supabase", nom: "Supabase", aide: "Tes bases de données.", url: "https://mcp.supabase.com/mcp" },
   { id: "brevo", nom: "Brevo", aide: "Tes e-mails et tes contacts.", url: "https://mcp.brevo.com/v1/brevo/mcp" },
   { id: "vercel", nom: "Vercel", aide: "Tes sites en ligne.", url: "https://mcp.vercel.com" }
@@ -338,6 +341,9 @@ export function creerConnexions({ coffre, medias = null, masquer = (texte) => te
     const detail = `${s.nom} : ${titre}\n${montre}`;
     /* Sans accord : seulement une lecture, sur un service du catalogue, tant
        que rien d'extérieur n'est entré dans la réponse, sauf ce même service. */
+    if (catalogue.find((x) => x.id === s.id)?.iaLecture && o.annotations?.readOnlyHint !== true) {
+      return { ok: false, detail, texte: `Une IA ne peut pas dépenser chez ${s.nom}. Dis à la personne d'ouvrir la page « Studio ${s.nom} » : elle y verra le prix avant de lancer.` };
+    }
     const libre = o.annotations?.readOnlyHint === true && !s.perso && (!expose || e?.service === s.id);
     if (!libre) {
       if (!confirmer) return { ok: false, detail, texte: "Cette action demande l'accord de la personne, impossible en équipe. Dis-lui de la redemander à une seule IA." };
@@ -412,9 +418,23 @@ export function creerConnexions({ coffre, medias = null, masquer = (texte) => te
     };
   }
 
+  /* Pour une page d'Agora qui parle à un service : la réponse, déjà lue. */
+  async function appelerOutil(id, outil, args) {
+    if (coffre.ferme()) throw refus(409, COFFRE_FERME);
+    if (!relie(id)) throw refus(409, `Connecte d'abord ${service(id).nom}.`);
+    const r = await avecClient(id, (c) => c.appeler(outil, args, null));
+    const brut = (Array.isArray(r.content) ? r.content : []).filter((b) => b?.type === "text").map((b) => b.text).join("\n");
+    let valeur = r.structuredContent ?? null;
+    try {
+      valeur ??= JSON.parse(brut);
+    } catch { /* un message d'erreur en clair */ }
+    return { ok: r.isError !== true, valeur, texte: masquer(brut) };
+  }
+
   return {
     etat,
     pourIA,
+    appelerOutil,
     async agir(action, donnees, { origine = null, session = "" } = {}) {
       if (!Object.hasOwn(actionsPage, action)) throw refus(404, "Action inconnue.");
       if (action === "connecter" && !origine) throw refus(400, "Adresse d'Agora inconnue.");

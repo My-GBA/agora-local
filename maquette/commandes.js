@@ -10,7 +10,7 @@
   const MOTS = {
     accueil: "écrire message chat", business: "espaces prospects veille tâches", cles: "api ia brancher", connexions: "canva notion services",
     tableau: "dépenses budget coût économie", memoire: "conversations passées", contenu: "idées publications calendrier",
-    skills: "modes d'emploi", studio: "vidéo image carte graphique", colab: "google python carte graphique", reglages: "consigne thème"
+    skills: "modes d'emploi", studio: "vidéo image carte graphique", sume: "vidéo image gpu blender créer", colab: "google python carte graphique", reglages: "consigne thème"
   };
   const actions = [
     { titre: "Nouvelle discussion", mots: "écrire message", lancer: () => { route.montrer("accueil"); parId("nouvelle-conversation").click(); parId("ask").focus(); } },

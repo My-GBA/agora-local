@@ -12,6 +12,7 @@
     contenu: { titre: "Contenu" },
     skills: { titre: "Mes skills" },
     studio: { titre: "Studio RunPod" },
+    sume: { titre: "Studio Sume" },
     colab: { titre: "Google Colab" },
     reglages: { titre: "Réglages" }
   };

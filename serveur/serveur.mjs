@@ -23,6 +23,7 @@ import { creerRoutes } from "./routes.mjs";
 import { creerSkills } from "./skills.mjs";
 import { ENTETES_COMMUNS, servirFichier } from "./statique.mjs";
 import { creerStudio } from "./studio-gpu.mjs";
+import { creerSume } from "./sume.mjs";
 import { creerSuivi } from "./suivi.mjs";
 import { creerTerminal } from "./terminal.mjs";
 
@@ -47,6 +48,7 @@ export function creerServeur({
   pieces: piecesFournies = null,
   version = null,
   connexionsOptions = {},
+  sumeOptions = {},
   colabOptions = {},
   studio: studioFourni = null,
   terminal = creerTerminal({ env }),
@@ -66,6 +68,7 @@ export function creerServeur({
   const studio = studioFourni ?? creerStudio({ env, fetchImpl, maintenant, medias });
   const contexte = {
     env, config, fetchImpl, lancerCommande, maintenant, medias, pieces, coffre, cles, connexions, studio, terminal,
+    sume: creerSume({ connexions, medias, dossier: join(donnees, "sume"), fetchImpl, maintenant, ...sumeOptions }),
     sessions: config.hash ? creerSessions({ port, maintenant }) : null,
     verifierMotDePasse: creerGardien({ hash: config.hash, maintenant }),
     preuve: (defi) => createHmac("sha256", env.AGORA_PREUVE || "aucune").update(defi).digest("hex"),
