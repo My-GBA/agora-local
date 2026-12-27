@@ -318,6 +318,7 @@
       if (moi !== s || !moi.page.isConnected) return;
       const vue = JSON.stringify(d.creations);
       if (vue !== moi.vue) {
+        const arrivees = (moi.creations ?? []).some((c) => c.statut === "cours" && d.creations.some((n) => n.id === c.id && n.statut !== "cours"));
         const finies = (moi.creations ?? []).filter((c) => c.statut === "cours" && d.creations.some((n) => n.id === c.id && n.statut === "fini")).length;
         moi.vue = vue;
         moi.creations = d.creations;
@@ -331,8 +332,8 @@
         }));
         if (finies) {
           dire(finies > 1 ? "Tes créations sont arrivées." : "Ta création est arrivée.");
-          solde();
         }
+        if (arrivees) solde();
       }
       moi.vide.hidden = d.creations.length > 0;
       moi.souciCreations.textContent = d.souci ?? "";
@@ -348,6 +349,7 @@
 
   function panneauGpu() {
     const p = creer("section", "v3-panneau");
+    let vueOffre = null;
     const allumees = creer("div", "sume-machines");
     const f = creer("form", "v3-form sume-form");
     f.addEventListener("submit", (e) => e.preventDefault());
@@ -440,7 +442,18 @@
       const d = await appeler("/gpu");
       if (!p.isConnected) return;
       dessinerMachines(d);
-      if (!f.childElementCount || !f.querySelector("select")) dessinerForme(d.types);
+      /* Prix ou cartes changés : le formulaire suit, avec les mêmes choix. */
+      const offre = JSON.stringify(d.types);
+      if (offre !== vueOffre) {
+        const avant = [...f.querySelectorAll("select")].map((x) => x.value);
+        dessinerForme(d.types);
+        vueOffre = offre;
+        [...f.querySelectorAll("select")].forEach((x, i) => {
+          if (![...x.options].some((o) => o.value === avant[i])) return;
+          x.value = avant[i];
+          x.dispatchEvent(new Event("change"));
+        });
+      }
       clearTimeout(s.minuteurGpu);
       if (d.machines.length || d.souci) s.minuteurGpu = setTimeout(() => { if (p.isConnected) charger().catch(direErreur); }, 15_000);
     }

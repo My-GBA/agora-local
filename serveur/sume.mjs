@@ -23,6 +23,8 @@ const INCERTAIN = "On ne sait pas si c'est parti. Regarde sur ton compte Sume av
 const HEURES = [1, 2, 4, 8, 12, 24];
 const PAUSES = [5, 10, 15, 30, 60];
 const refus = (statut, message) => new ErreurHttp(statut, message);
+/* 409 : coffre fermé ou Sume débranché, arrêté par Agora avant tout envoi. */
+const rienParti = (erreur) => erreur.rienParti === true || erreur.statut === 409;
 const texte = (v, max) => String(v ?? "").trim().slice(0, max);
 const nombre = (v) => (v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
@@ -164,8 +166,9 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     } catch (erreur) {
       /* Solde vide ou droits absents : rien n'est parti, c'est sûr. Pour tout le
          reste (coupure, erreur interne de Sume), on ne sait pas : on le dit. */
-      fiche.statut = erreur.rienParti ? "echec" : "incertain";
-      fiche.erreur = erreur.rienParti ? erreur.message : INCERTAIN;
+      const sur = rienParti(erreur);
+      fiche.statut = sur ? "echec" : "incertain";
+      fiche.erreur = sur ? erreur.message : [INCERTAIN, erreur.message].filter((m, i) => !i || m !== INCERTAIN).join(" ");
       garder();
       throw refus(erreur.statut ?? 502, fiche.erreur);
     }
@@ -272,7 +275,7 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     try {
       const choix = cartes(deballer(await appeler("gpu_machine_types"))).find((t) => t.id === type)?.cartes.find((c) => c.id === carte);
       if (!choix) throw refus(409, "Cette carte n'est plus proposée.");
-      if (nombre(prixVu) === null || choix.prixHeure > Number(prixVu)) throw refus(409, `Le prix a changé : ${choix.prixHeure.toFixed(2).replace(".", ",")} $ l'heure. Confirme de nouveau.`);
+      if (nombre(prixVu) === null || choix.prixHeure > Number(prixVu)) throw refus(409, `Le prix a changé : ${(Math.ceil(choix.prixHeure * 100 - 1e-6) / 100).toFixed(2).replace(".", ",")} $ l'heure. Confirme de nouveau.`);
       /* Après un départ incertain, la même demande garde sa clé : Sume reconnaît
          le doublon au lieu d'allumer une deuxième machine. */
       const demande = JSON.stringify([type, carte, Number(heures), Number(pause)]);
@@ -281,7 +284,10 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
         machine_type: type, gpu: carte, size: "standard", region: "auto", name: "Agora", idle_minutes: Number(pause), max_hours: Number(heures),
         max_usd_per_hour: choix.prixHeure, accept_terms: true, idempotency_key: louerIncertain.cle
       }).catch((erreur) => {
-        if (erreur.rienParti) throw erreur;
+        if (rienParti(erreur)) {
+          louerIncertain = null;
+          throw erreur;
+        }
         throw refus(502, `${erreur.message} Regarde sur Sume si une machine tourne avant de recommencer.`);
       }));
       louerIncertain = null;
@@ -299,6 +305,7 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
   async function arreter({ id, confirmation }) {
     if (confirmation !== "oui") throw refus(400, "Confirme d'abord l'arrêt.");
     await appeler("gpu_stop", { machine_id: idMachine(id) });
+    louerIncertain = null;
     return { ok: true };
   }
 

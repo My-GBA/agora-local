@@ -86,6 +86,7 @@ test("départ incertain : jamais présenté comme un échec gratuit", async () =
   const d = await sume.prix(image);
   faux.etat.panne = true;
   await assert.rejects(sume.creer({ devis: d.devis, confirmation: "oui" }), /On ne sait pas/);
+  assert.match((await sume.creations()).creations[0].erreur, /upstream timeout/);
   assert.equal((await sume.creations()).creations[0].statut, "incertain");
   const bon = { type: "blender", carte: "L4", heures: 1, pause: 10, prixVu: 1.1852, conditions: true, confirmation: "oui" };
   await assert.rejects(sume.louer(bon), /si une machine tourne/);
