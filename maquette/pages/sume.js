@@ -193,7 +193,9 @@
         img.alt = "Image de départ";
         depart.replaceChildren(img, bouton("Retirer l'image", "btn-quiet", () => { m.image = null; perime(); dessinerDepart(); }));
       } else depart.replaceChildren(choisir, bouton("Ajouter une image de départ", "btn-quiet", () => choisir.click()));
-      if (m.image) depart.append(creer("p", "note-note", "Elle part chez Sume quand tu demandes le prix."));
+      const accepte = fiche?.image !== false;
+      depart.hidden = !accepte && !m.image;
+      if (m.image) depart.append(creer("p", accepte ? "note-note" : "sume-erreur", accepte ? "Elle part chez Sume quand tu demandes le prix." : "Ce modèle ne part pas d'une image. La tienne ne sera pas utilisée."));
     }
 
     function charger(id) {
@@ -203,7 +205,6 @@
       fiche = s.modeles[type].find((x) => x.id === id);
       aide.textContent = AIDES[id] ?? "";
       /* Certains modèles ne partent jamais d'une image : elle attend, sans être envoyée. */
-      depart.hidden = !fiche.image;
       dessinerDepart();
       const ajouter = (nom, libelle, options, defaut) => {
         if (!options.length) return;
@@ -262,7 +263,7 @@
     modele.addEventListener("change", () => { dire(); charger(modele.value); });
     (async () => {
       const moi = s;
-      const liste = s.modeles[type] ??= (await appeler(`/modeles?type=${type}`)).modeles;
+      const liste = s.modeles[type] = (await appeler(`/modeles?type=${type}`)).modeles;
       if (moi !== s) return;
       if (!liste.length) throw new Error("Sume n'a donné aucun modèle.");
       const conseilles = CONSEILLES[type].map((id) => liste.find((x) => x.id === id || x.id.endsWith(`/${id}`))).filter(Boolean);
@@ -449,7 +450,7 @@
       if (!p.isConnected) return;
       dessinerMachines(d);
       /* Prix ou cartes changés : le formulaire suit, avec les mêmes choix. */
-      const offre = JSON.stringify(d.types);
+      const offre = JSON.stringify(d.types, (cle, v) => (cle === "demandee" ? undefined : v));
       if (offre !== vueOffre) {
         const avant = [...f.querySelectorAll("select")].map((x) => x.value);
         dessinerForme(d.types);
