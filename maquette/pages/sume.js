@@ -7,6 +7,7 @@
   const INSCRIPTION = "https://www.sume.com/a/96jykdc9gz";
   const RECHARGER = "https://www.sume.com/pricing";
   const REGLES = "https://www.sume.com/terms";
+  const COMPTE = "https://www.sume.com/assets";
   const MACHINES = "https://www.sume.com/gpu";
   /* Montrés en premier ; tous les autres modèles de Sume suivent. */
   const CONSEILLES = {
@@ -23,7 +24,13 @@
     if (texte !== undefined) e.textContent = texte;
     return e;
   };
-  const dollars = (n) => (n === null || n === undefined ? "prix inconnu" : `${Number(n).toFixed(n > 0 && n < 0.01 ? 4 : 2).replace(".", ",")} $`);
+  /* Un prix est arrondi au-dessus, un solde au-dessous : jamais de bonne surprise fausse. */
+  const dollars = (n, arrondi = Math.ceil) => {
+    if (n === null || n === undefined) return "prix inconnu";
+    const d = n > 0 && n < 0.01 ? 4 : 2;
+    const marge = arrondi === Math.ceil ? -1e-6 : 1e-6;
+    return `${(arrondi(n * 10 ** d + marge) / 10 ** d).toFixed(d).replace(".", ",")} $`;
+  };
   let s = null;
 
   async function appeler(chemin, corps, options) {
@@ -233,6 +240,7 @@
             dire("C'est parti. Le résultat arrive plus bas.");
           } finally {
             perime();
+            voir.focus();
             rafraichir();
             solde();
           }
@@ -272,19 +280,20 @@
   function carteCreation(c) {
     const li = creer("li", "sume-creation");
     const titre = creer("p", "sume-demande", c.demande);
-    const meta = creer("p", "note-note", `${c.type === "video" ? "Vidéo" : "Image"} · ${c.modele} · ${dollars(c.paye ?? (c.statut === "echec" ? 0 : c.prix))}`);
+    const meta = creer("p", "note-note", `${c.type === "video" ? "Vidéo" : "Image"} · ${c.modele} · ${c.statut === "echec" && !c.paye ? "non lancée ou ratée" : c.statut === "incertain" ? `${dollars(c.prix)}, peut-être payés` : dollars(c.paye ?? c.prix)}`);
     const media = window.AgoraMedias?.bloc?.(c.medias);
     /* « Demander une modification » ouvre la discussion : pas ici. */
     media?.querySelectorAll("button").forEach((b) => { if (/modification/.test(b.textContent)) b.remove(); });
     if (c.statut === "cours" || c.statut === "envoi") {
       const attente = creer("div", `sume-attente sume-${c.type}`);
-      attente.append(creer("span", "", c.type === "video" ? "En cours, souvent 1 à 5 minutes" : "En cours, souvent moins d'une minute"));
+      attente.append(creer("span", "", "En cours. Tu peux quitter la page."));
       li.append(attente);
     } else if (media) li.append(media);
     li.append(titre, meta);
     if (c.erreur) li.append(creer("p", "sume-erreur", c.erreur));
-    if (c.statut === "fini" || c.statut === "echec") {
+    if (c.statut !== "cours" && c.statut !== "envoi") {
       const zone = creer("div", "note-actions");
+      if (c.statut === "incertain") zone.append(lien("Regarder sur Sume", COMPTE));
       const image = c.medias.find((m) => m.image);
       if (image) {
         zone.append(bouton("En faire une vidéo", "btn-quiet", () => {
@@ -309,7 +318,7 @@
       if (moi !== s || !moi.page.isConnected) return;
       const vue = JSON.stringify(d.creations);
       if (vue !== moi.vue) {
-        const finies = (moi.creations ?? []).filter((c) => c.statut === "cours" && d.creations.some((n) => n.id === c.id && n.statut !== "cours")).length;
+        const finies = (moi.creations ?? []).filter((c) => c.statut === "cours" && d.creations.some((n) => n.id === c.id && n.statut === "fini")).length;
         moi.vue = vue;
         moi.creations = d.creations;
         /* Une carte qui n'a pas bougé reste en place : la vidéo continue. */
@@ -327,7 +336,7 @@
       }
       moi.vide.hidden = d.creations.length > 0;
       moi.souciCreations.textContent = d.souci ?? "";
-      if (d.creations.some((c) => c.statut === "cours")) moi.minuteur = setTimeout(rafraichir, document.hidden ? 20_000 : 5000);
+      if (d.creations.some((c) => ["cours", "envoi"].includes(c.statut))) moi.minuteur = setTimeout(rafraichir, document.hidden ? 20_000 : 5000);
     } catch (e) {
       if (moi !== s) return;
       moi.souciCreations.textContent = e.message;
@@ -463,7 +472,7 @@
   async function solde() {
     const moi = s;
     const e = await appeler("").catch(() => null);
-    if (moi === s && e?.solde !== null && e?.solde !== undefined) moi.solde.textContent = `Solde Sume : ${dollars(e.solde)}`;
+    if (moi === s && e?.solde !== null && e?.solde !== undefined) moi.solde.textContent = `Solde Sume : ${dollars(e.solde, Math.floor)}`;
   }
 
   async function demarrer() {
@@ -471,7 +480,7 @@
     const etat = await appeler("");
     if (moi !== s) return;
     if (!etat.relie) return s.zone.replaceChildren(accueil(etat));
-    s.solde.textContent = etat.solde === null ? "" : `Solde Sume : ${dollars(etat.solde)}`;
+    s.solde.textContent = etat.solde === null ? "" : `Solde Sume : ${dollars(etat.solde, Math.floor)}`;
     s.onglets = creer("div", "sume-onglets");
     s.onglets.setAttribute("role", "tablist");
     s.onglets.setAttribute("aria-label", "Que veux-tu faire ?");

@@ -10,7 +10,7 @@ const lit = (name) => ({ name, annotations: { readOnlyHint: true }, inputSchema:
 const agit = (name) => ({ name, inputSchema: { type: "object" } });
 
 export function creerFauxSume({ dureeMs = 6000 } = {}) {
-  const etat = { solde: 12.4, travaux: new Map(), machines: [], lectureSeule: false, prixL4: 1.1852, muet: false };
+  const etat = { solde: 12.4, travaux: new Map(), machines: [], lectureSeule: false, prixL4: 1.1852, muet: false, panne: false };
   const outils = [...["balance", "models_explore", "estimate_image_cost", "estimate_video_cost", "jobs_get", "gpu_machine_types", "gpu_status", "gpu_open"].map(lit),
     ...["generate_image", "generate_video", "media_upload", "media_confirm", "gpu_start", "gpu_stop"].map(agit)];
   const MODELES = {
@@ -29,6 +29,7 @@ export function creerFauxSume({ dureeMs = 6000 } = {}) {
 
   function creer(type, a) {
     if (etat.lectureSeule) return erreur("insufficient_scope", "insufficient_scope");
+    if (etat.panne) return erreur("internal", "upstream timeout");
     const prix = prixDe(a.payload);
     if (prix > etat.solde) return erreur("insufficient_balance", "Not enough balance");
     const connu = [...etat.travaux.values()].find((t) => t.cle === a.idempotency_key);
@@ -66,6 +67,7 @@ export function creerFauxSume({ dureeMs = 6000 } = {}) {
       { id: "compute", label: "GPU compute", gpus: [carte("L4", "NVIDIA L4", 24, etat.prixL4), carte("H100", "NVIDIA H100", 80, 4.74)] }] };
     if (nom === "gpu_status") return etat.muet ? { surprise: true } : { machines: etat.machines };
     if (nom === "gpu_start") {
+      if (etat.panne) return erreur("internal", "upstream timeout");
       if (etat.lectureSeule) return erreur("insufficient_scope", "insufficient_scope");
       const machine = { machine_id: `gpu_${etat.machines.length + 1}`, name: a.name, gpu: a.gpu, machine_type: a.machine_type, state: "ready", usd_per_hour: a.max_usd_per_hour, started_at: new Date().toISOString() };
       etat.machines.push(machine);

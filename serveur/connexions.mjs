@@ -16,7 +16,7 @@ export const CATALOGUE = [
   { id: "make", nom: "Make", aide: "Tes automatisations.", url: "https://mcp.make.com" },
   /* Sume dépense de l'argent : une IA y lit seulement. Créer ou louer se fait
      dans la page « Studio Sume », avec le prix sous les yeux. */
-  { id: "sume", nom: "Sume", aide: "Images, vidéos et cartes graphiques, dans « Studio Sume ».", url: "https://mcp.sume.com/mcp", iaLecture: true },
+  { id: "sume", nom: "Sume", aide: "Images, vidéos et cartes graphiques, dans « Studio Sume ».", url: "https://mcp.sume.com/mcp", iaLecture: ["balance", "models_explore", "estimate_image_cost", "estimate_video_cost", "job_status", "jobs_get", "jobs_list", "gpu_machine_types", "gpu_status"] },
   { id: "supabase", nom: "Supabase", aide: "Tes bases de données.", url: "https://mcp.supabase.com/mcp" },
   { id: "brevo", nom: "Brevo", aide: "Tes e-mails et tes contacts.", url: "https://mcp.brevo.com/v1/brevo/mcp" },
   { id: "vercel", nom: "Vercel", aide: "Tes sites en ligne.", url: "https://mcp.vercel.com" }
@@ -341,7 +341,8 @@ export function creerConnexions({ coffre, medias = null, masquer = (texte) => te
     const detail = `${s.nom} : ${titre}\n${montre}`;
     /* Sans accord : seulement une lecture, sur un service du catalogue, tant
        que rien d'extérieur n'est entré dans la réponse, sauf ce même service. */
-    if (catalogue.find((x) => x.id === s.id)?.iaLecture && o.annotations?.readOnlyHint !== true) {
+    const lecture = catalogue.find((x) => x.id === s.id)?.iaLecture;
+    if (lecture && !(lecture.includes(o.name) && o.annotations?.readOnlyHint === true)) {
       return { ok: false, detail, texte: `Une IA ne peut pas dépenser chez ${s.nom}. Dis à la personne d'ouvrir la page « Studio ${s.nom} » : elle y verra le prix avant de lancer.` };
     }
     const libre = o.annotations?.readOnlyHint === true && !s.perso && (!expose || e?.service === s.id);

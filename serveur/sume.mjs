@@ -19,6 +19,7 @@ const EXTENSIONS = {
   "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif",
   "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"
 };
+const INCERTAIN = "On ne sait pas si c'est parti. Regarde sur ton compte Sume avant de recommencer.";
 const HEURES = [1, 2, 4, 8, 12, 24];
 const PAUSES = [5, 10, 15, 30, 60];
 const refus = (statut, message) => new ErreurHttp(statut, message);
@@ -51,7 +52,10 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
   const devis = new Map();
   const suivis = new Map();
   let demarrage = false;
-  const lire = () => (fiches ??= lireJsonPrive(fichier, [], listeDeFiches));
+  let louerIncertain = null;
+  /* Agora s'est arrêtée pendant un envoi : personne ne sait s'il est parti. */
+  const lire = () => (fiches ??= lireJsonPrive(fichier, [], listeDeFiches)
+    .map((f) => (f.statut === "envoi" ? { ...f, statut: "incertain", erreur: INCERTAIN } : f)));
   const garder = () => ecrirePrive(fichier, JSON.stringify(lire().slice(0, CREATIONS_MAX)));
 
   async function appeler(outil, args = {}) {
@@ -60,8 +64,8 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     if (ok && !erreur) return valeur ?? {};
     const message = String(erreur?.message ?? brut ?? "");
     const code = `${erreur?.code ?? ""} ${message}`;
-    if (/insufficient_scope/i.test(code)) throw refus(403, "Sume est connecté en lecture seule. Débranche-le, reconnecte-le et laisse coché « Créer et dépenser ».");
-    if (/insufficient_(balance|credit|funds)|payment_required/i.test(code)) throw Object.assign(refus(402, "Ton solde Sume ne suffit pas."), { plus: { recharger: true } });
+    if (/insufficient_scope/i.test(code)) throw Object.assign(refus(403, "Sume est connecté en lecture seule. Débranche-le dans « Mes connexions », puis reconnecte-le en acceptant tout."), { rienParti: true });
+    if (/insufficient_(balance|credit|funds)|payment_required/i.test(code)) throw Object.assign(refus(402, "Ton solde Sume ne suffit pas."), { rienParti: true });
     throw refus(502, `Sume répond : ${message.replace(/\s+/g, " ").slice(0, 300) || "erreur inconnue"}`);
   }
 
@@ -155,13 +159,13 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     try {
       const r = deballer(await appeler(OUTILS[v.type].creer, { model: OUTILS[v.type].routeur, idempotency_key: `agora-${id}`, max_spend_usd: v.montant, payload: v.payload }));
       fiche.travail = r.job?.id ?? r.id ?? r.job_id ?? r.request_id ?? null;
-      if (!fiche.travail) throw refus(502, "Sume n'a pas confirmé le départ. Regarde sur ton compte Sume avant de recommencer.");
+      if (!fiche.travail) throw refus(502, INCERTAIN);
       fiche.statut = "cours";
     } catch (erreur) {
-      /* Refus clair de Sume : rien n'est parti. Sinon, on ne sait pas : on le dit. */
-      const sur = erreur instanceof ErreurHttp && fiche.travail === null && !/confirmé/.test(erreur.message);
-      fiche.statut = "echec";
-      fiche.erreur = sur ? erreur.message : "Départ incertain. Regarde sur ton compte Sume avant de recommencer.";
+      /* Solde vide ou droits absents : rien n'est parti, c'est sûr. Pour tout le
+         reste (coupure, erreur interne de Sume), on ne sait pas : on le dit. */
+      fiche.statut = erreur.rienParti ? "echec" : "incertain";
+      fiche.erreur = erreur.rienParti ? erreur.message : INCERTAIN;
       garder();
       throw refus(erreur.statut ?? 502, fiche.erreur);
     }
@@ -224,7 +228,7 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
   function retirer({ id }) {
     const i = lire().findIndex((f) => f.id === id);
     if (i < 0) throw refus(404, "Cette création n'est plus dans la liste.");
-    if (lire()[i].statut === "cours") throw refus(409, "Attends la fin de cette création.");
+    if (["cours", "envoi"].includes(lire()[i].statut)) throw refus(409, "Attends la fin de cette création.");
     lire().splice(i, 1);
     garder();
     return { ok: true };
@@ -268,15 +272,20 @@ export function creerSume({ connexions, medias, dossier, fetchImpl = globalThis.
     try {
       const choix = cartes(deballer(await appeler("gpu_machine_types"))).find((t) => t.id === type)?.cartes.find((c) => c.id === carte);
       if (!choix) throw refus(409, "Cette carte n'est plus proposée.");
-      if (nombre(prixVu) === null || choix.prixHeure > Number(prixVu) + 0.005) throw refus(409, `Le prix a changé : ${choix.prixHeure.toFixed(2).replace(".", ",")} $ l'heure. Confirme de nouveau.`);
+      if (nombre(prixVu) === null || choix.prixHeure > Number(prixVu)) throw refus(409, `Le prix a changé : ${choix.prixHeure.toFixed(2).replace(".", ",")} $ l'heure. Confirme de nouveau.`);
+      /* Après un départ incertain, la même demande garde sa clé : Sume reconnaît
+         le doublon au lieu d'allumer une deuxième machine. */
+      const demande = JSON.stringify([type, carte, Number(heures), Number(pause)]);
+      if (louerIncertain?.demande !== demande || maintenant() - louerIncertain.quand > DEVIS_MS) louerIncertain = { demande, quand: maintenant(), cle: `agora-${randomBytes(16).toString("hex")}` };
       const r = deballer(await appeler("gpu_start", {
         machine_type: type, gpu: carte, size: "standard", region: "auto", name: "Agora", idle_minutes: Number(pause), max_hours: Number(heures),
-        max_usd_per_hour: choix.prixHeure, accept_terms: true, idempotency_key: `agora-${randomBytes(16).toString("hex")}`
+        max_usd_per_hour: choix.prixHeure, accept_terms: true, idempotency_key: louerIncertain.cle
+      }).catch((erreur) => {
+        if (erreur.rienParti) throw erreur;
+        throw refus(502, `${erreur.message} Regarde sur Sume si une machine tourne avant de recommencer.`);
       }));
+      louerIncertain = null;
       return { machine: machineDe(r.machine ?? r) };
-    } catch (erreur) {
-      if (erreur instanceof ErreurHttp) throw erreur;
-      throw refus(502, `${erreur.message} Regarde sur Sume si une machine tourne avant de recommencer.`);
     } finally {
       demarrage = false;
     }

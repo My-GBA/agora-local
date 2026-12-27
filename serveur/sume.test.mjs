@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { dossierEssai, coffreOuvert } from "../essai/agora-essai.mjs";
 import { lancerFauxMcp } from "../essai/faux-mcp.mjs";
 import { creerFauxSume } from "../essai/faux-sume.mjs";
-import { creerConnexions } from "./connexions.mjs";
+import { CATALOGUE, creerConnexions } from "./connexions.mjs";
+import { ecrirePrive } from "./disque.mjs";
 import { creerMedias } from "./medias.mjs";
 import { creerSume } from "./sume.mjs";
 
@@ -18,11 +19,11 @@ before(async () => {
   faux = creerFauxSume({ dureeMs: 0 });
   service = await lancerFauxMcp(faux);
   dossier = dossierEssai(null, "sume");
-  connexions = creerConnexions({ coffre: await coffreOuvert(dossier), local: true, catalogue: [{ id: "sume", nom: "Sume", aide: "", url: service.adresse, iaLecture: true }] });
+  connexions = creerConnexions({ coffre: await coffreOuvert(dossier), local: true, catalogue: [{ id: "sume", nom: "Sume", aide: "", url: service.adresse, iaLecture: CATALOGUE.find((s) => s.id === "sume").iaLecture }] });
   medias = creerMedias({ dossier: join(dossier, "medias"), env: {} });
 });
 after(() => service.fermer());
-beforeEach(() => { horloge = 1e12; sume = nouveau(); Object.assign(faux.etat, { solde: 12.4, lectureSeule: false, prixL4: 1.1852, muet: false, machines: [] }); });
+beforeEach(() => { horloge = 1e12; sume = nouveau(); Object.assign(faux.etat, { solde: 12.4, lectureSeule: false, prixL4: 1.1852, muet: false, panne: false, machines: [] }); });
 
 test("sans compte : rien ne part", async () => {
   assert.deepEqual(await sume.etat(), { ferme: false, relie: false, aReconnecter: false, solde: null });
@@ -79,6 +80,30 @@ test("solde vide, lecture seule, échec : dit clairement", async () => {
   const { creations } = await sume.creations();
   assert.equal(creations[0].statut, "echec");
   assert.match(creations[0].erreur, /refusé/);
+});
+
+test("départ incertain : jamais présenté comme un échec gratuit", async () => {
+  const d = await sume.prix(image);
+  faux.etat.panne = true;
+  await assert.rejects(sume.creer({ devis: d.devis, confirmation: "oui" }), /On ne sait pas/);
+  assert.equal((await sume.creations()).creations[0].statut, "incertain");
+  const bon = { type: "blender", carte: "L4", heures: 1, pause: 10, prixVu: 1.1852, conditions: true, confirmation: "oui" };
+  await assert.rejects(sume.louer(bon), /si une machine tourne/);
+  await assert.rejects(sume.louer(bon), /si une machine tourne/);
+  const cles = appels("gpu_start").slice(-2).map((a) => a.arguments.idempotency_key);
+  assert.equal(cles[0], cles[1]);
+  service.journal.appels.length = 0;
+});
+
+test("Agora coupée pendant un envoi : la création n'attend pas pour toujours", async () => {
+  const autre = join(dossier, "coupee");
+  ecrirePrive(join(autre, "creations.json"), JSON.stringify([{ id: "x", type: "image", modele: "m", demande: "d", prix: 0.05, statut: "envoi", travail: null, medias: [] }]));
+  const s = creerSume({ connexions, medias, dossier: autre });
+  const [c] = (await s.creations()).creations;
+  assert.equal(c.statut, "incertain");
+  assert.match(c.erreur, /avant de recommencer/);
+  s.retirer({ id: "x" });
+  assert.equal((await s.creations()).creations.length, 0);
 });
 
 test("une image de départ : envoyée puis posée au bon endroit", async () => {
