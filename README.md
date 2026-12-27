@@ -2,33 +2,77 @@
 
 Plusieurs IA dans une seule page : Claude, Codex, Gemini, DeepSeek, Qwen et OpenRouter. Tu poses ta question, tu choisis qui répond, tu reçois une seule réponse.
 
-Agora tourne sur ton ordinateur, avec tes propres clés. Il n'y a ni compte à créer, ni serveur au milieu.
+Agora tourne sur ton ordinateur, avec tes propres clés. Il n'y a ni compte Agora à créer, ni serveur au milieu.
 
 ![La page d'Agora : une discussion avec Claude](docs/discussion.png)
+
+**Gratuite et libre.** Tu peux l'installer, la copier, la changer, la renommer, la partager et même la vendre. [Voir ce que tu peux en faire](#fais-en-ce-que-tu-veux).
+
+| | |
+| --- | --- |
+| **Installer** | [Mac](#sur-mac) · [Windows](#sur-windows) · [Linux](#sur-linux) |
+| **Commencer** | [Première ouverture](#première-ouverture) · [Quelle clé choisir ?](#quelle-clé-choisir-) |
+| **Un problème ?** | [Les réponses](#un-problème-) |
 
 > Projet indépendant. Agora n'est pas un produit d'Anthropic, OpenAI, Google, DeepSeek, Alibaba ou OpenRouter, et n'est pas soutenu par eux. Leurs noms servent seulement à dire quelles IA marchent ici.
 
 ## Installer
 
-Agora marche sur **Mac**, **Windows** (10 ou 11) et **Linux**.
+Compte environ dix minutes. Il te faut deux choses gratuites : **Node.js** (le programme qui fait tourner Agora) et **le dossier d'Agora**.
 
-1. Installe Node.js, version 22 ou plus récente : <https://nodejs.org>
-2. Télécharge Agora : bouton vert **Code**, puis **Download ZIP**. Ouvre le fichier et range le dossier où tu veux. Sur Windows : clic droit sur le fichier, puis **Extraire tout**.
-3. Ouvre Agora :
+**[Télécharger Agora (ZIP)](https://github.com/My-GBA/agora-local/archive/refs/heads/main.zip)**
 
-   | Ton ordinateur | Double-clique sur | S'il refuse la première fois |
-   | --- | --- | --- |
-   | Mac | **Ouvrir Agora.command** | Réglages Système, Confidentialité et sécurité, **Ouvrir quand même** |
-   | Windows | **Ouvrir Agora.cmd** | **Informations complémentaires**, puis **Exécuter quand même** |
-   | Linux | **Ouvrir Agora.sh** | clic droit, **Exécuter comme un programme** |
+Ensuite, lis seulement la partie de ton ordinateur.
 
-   Partout, cette commande marche aussi, dans le dossier d'Agora : `node lancer.mjs`
-4. Choisis ton mot de passe. La page s'ouvre toute seule.
-5. Dans **Mes clés**, ajoute au moins une clé. Agora la vérifie tout de suite.
+### Sur Mac
 
-Laisse la fenêtre qui s'est ouverte tant que tu te sers d'Agora. Pour arrêter Agora, ferme-la.
+1. Ouvre <https://nodejs.org/fr/download>. Descends un peu et clique sur **macOS Installateur (.pkg)**.
+2. Ouvre le fichier téléchargé et suis les étapes jusqu'à la fin. Ton Mac demande ton mot de passe : c'est normal.
+3. Dans **Téléchargements**, ouvre le dossier `agora-local-main`. S'il est encore en ZIP, double-clique dessus.
+4. Double-clique sur **Ouvrir Agora.command**.
+5. La première fois, ton Mac le bloque. Clique sur **Terminé** (pas sur la corbeille).
+6. Ouvre **Réglages Système**, puis **Confidentialité et sécurité**. Descends jusqu'à **Sécurité**, clique sur **Ouvrir quand même** et confirme. Le bouton reste là environ une heure : s'il a disparu, refais l'étape 4.
 
-Pour regarder sans clé ni dépense : `node essai/demo.mjs`, puis <http://127.0.0.1:8790> avec le mot de passe `essai`. Les IA y sont fausses.
+Une fenêtre de texte s'ouvre : c'est gagné. Passe à la [première ouverture](#première-ouverture).
+
+### Sur Windows
+
+Pour Windows 10 et 11.
+
+1. Ouvre <https://nodejs.org/fr/download>. Descends un peu et clique sur **Windows Installateur (.msi)**.
+2. Ouvre le fichier téléchargé. Accepte la licence, clique sur **Next** à chaque étape, puis sur **Install** et **Finish**.
+3. Dans **Téléchargements**, fais un clic droit sur `agora-local-main.zip`, puis **Extraire tout**. Ne saute pas cette étape : dans le ZIP, Agora ne s'ouvre pas.
+4. Ouvre le dossier extrait, puis le deuxième dossier qui est dedans.
+5. Double-clique sur **Ouvrir Agora** (le fichier `.cmd`, avec un engrenage). Les deux autres sont pour Mac et Linux.
+6. La première fois, Windows se méfie. Clique sur **Informations complémentaires**, puis **Exécuter quand même**. Si tu vois seulement **Exécuter**, clique dessus.
+
+Une fenêtre de texte s'ouvre : c'est gagné. Passe à la [première ouverture](#première-ouverture).
+
+### Sur Linux
+
+1. Sur Ubuntu, ouvre le **Terminal** et tape :
+
+   ```sh
+   sudo snap install node --classic
+   ```
+
+   Il demande ton mot de passe. Rien ne s'affiche quand tu tapes, c'est normal. Pour un autre Linux, suis <https://nodejs.org/fr/download> (version 22 ou plus récente).
+2. Dans **Téléchargements**, fais un clic droit sur `agora-local-main.zip`, puis **Extraire**. Ouvre le dossier.
+3. Fais un clic droit sur **Ouvrir Agora.sh**, puis **Exécuter comme un programme**.
+
+Une fenêtre de texte s'ouvre : c'est gagné. Si le menu n'a pas cette ligne, regarde [Un problème ?](#un-problème-).
+
+## Première ouverture
+
+1. **Choisis un mot de passe**, de 8 caractères au moins, et tape-le deux fois. Rien ne s'affiche quand tu tapes, c'est normal. Garde-le bien : personne ne peut le retrouver.
+2. **Agora s'ouvre dans ton navigateur.** Entre ton mot de passe.
+3. **Ajoute une clé.** Une clé est un code secret qui te relie à une IA. Pour commencer sans payer, prends Gemini : ouvre <https://aistudio.google.com/apikey>, connecte-toi avec ton compte Google, clique sur **Create API key** et copie la clé.
+4. Dans Agora, ouvre **Mes clés**. À côté de Gemini, clique sur **Ajouter ma clé**, colle-la, coche **C'est une clé gratuite, sans facturation**, puis **Enregistrer**. Quand tu lis **Branchée**, c'est prêt.
+5. Ouvre une **Nouvelle discussion** et pose ta question.
+
+Laisse la fenêtre de texte ouverte : c'est elle qui fait tourner Agora. **Pour arrêter**, ferme-la. **Pour rouvrir**, relance « Ouvrir Agora ».
+
+Pour regarder sans clé ni dépense, ferme Agora, [ouvre un terminal dans son dossier](#un-problème-) et tape `node essai/demo.mjs`, puis va sur <http://127.0.0.1:8790> avec le mot de passe `essai`. Les IA y sont fausses.
 
 ## Quelle clé choisir ?
 
@@ -37,9 +81,11 @@ Pour regarder sans clé ni dépense : `node essai/demo.mjs`, puis <http://127.0.
 | Gemini | <https://aistudio.google.com/apikey> | a une offre gratuite |
 | OpenRouter | <https://openrouter.ai/settings/keys> | a des modèles gratuits |
 | DeepSeek | <https://platform.deepseek.com/api_keys> | payé à l'usage |
-| Qwen | Alibaba Cloud Model Studio | payé à l'usage |
+| Qwen | <https://modelstudio.console.alibabacloud.com/> | payé à l'usage |
 | Claude | <https://platform.claude.com/settings/keys> | payé à l'usage |
 | Codex (OpenAI) | <https://platform.openai.com/api-keys> | payé à l'usage |
+
+Il te faut un compte chez l'IA choisie. Pour Qwen, Agora demande aussi l'adresse de ton espace Alibaba Cloud : elle finit par `.maas.aliyuncs.com`.
 
 Chaque fournisseur te facture directement. Fixe une limite de dépense sur ton compte chez lui. Avec une offre gratuite, n'envoie rien de privé.
 
@@ -50,14 +96,14 @@ Chaque fournisseur te facture directement. Fixe une limite de dépense sur ton c
 - **Tes clés restent chez toi.** Elles sont chiffrées avec ton mot de passe, dans le dossier `.agora` de ton dossier personnel (caché sur Mac et Linux). Une clé part seulement chez le service qui l'a créée : c'est obligatoire pour que l'IA réponde.
 - **Personne n'entre depuis Internet.** Agora n'est ouverte que sur ton ordinateur.
 - **Ce que tu écris part chez l'IA choisie.** Si elle ne répond pas (panne, plus de crédit), une autre peut prendre le relais. Agora te le dit.
-- **Les IA discutent, elles ne modifient pas ton ordinateur.** Elles reçoivent seulement les fichiers que tu joins. Pour un PDF, choisis Claude.
+- **Les IA discutent, elles ne modifient pas ton ordinateur.** Elles ne voient que les fichiers que tu joins. **Pour faire lire un fichier, choisis Claude.** Codex lit les images et les textes, pas les PDF. Gemini ne reçoit que le nom du fichier. DeepSeek, Qwen et OpenRouter aussi, si Claude Code n'est pas installé.
 - **Une page créée par une IA** est montrée sans programme. « Lancer le programme » le fait tourner enfermé, sans accès à Agora. Il pourrait quand même envoyer son propre contenu sur Internet : ne lance que ce que tu attends.
 
 Le détail, avec les limites : [SECURITY.md](SECURITY.md).
 
 ## Les autres pages
 
-Tout est vide au départ. Tu ajoutes ce que tu veux.
+Tout est vide au départ. Tu ajoutes ce que tu veux. Une page n'est pas dans le menu ? Clique sur **Plus**.
 
 - **Mes business** : tes projets, avec leurs discussions, leurs tâches et leurs liens.
 - **Mes connexions** : Canva, Notion et d'autres services, utilisables avec Gemini. Agora te demande ton accord avant un changement.
@@ -68,14 +114,37 @@ Tout est vide au départ. Tu ajoutes ce que tu veux.
 - **Google Colab** : du code sur une machine Google. Un bouton installe leur outil (environ 800 Mo, dans le dossier d'Agora), puis tu connectes ton compte. **C'est payant** : Google demande des unités Colab achetées chez lui. Sur Mac et Linux seulement : Google ne propose pas cet outil pour Windows.
 - **Terminal** : le vrai terminal de ton ordinateur. Sur Mac et Linux, il a besoin de Python 3. Sur Windows, rien à installer. Les IA n'y ont pas accès.
 
+## Un problème ?
+
+| Ce que tu vois | Ce qu'il faut faire |
+| --- | --- |
+| **« Il manque Node.js »** | Installe Node.js (étape 1), ferme la fenêtre, recommence. |
+| **« Agora a besoin de Node.js 22 »** | Ta version est trop ancienne. Installe celle de <https://nodejs.org/fr/download>. |
+| **Mac : pas de bouton « Ouvrir quand même »** | Double-clique d'abord sur **Ouvrir Agora.command** : le bouton n'apparaît qu'après un premier refus. |
+| **Windows : « Cannot find module … lancer.mjs »** | Le ZIP n'est pas extrait. Fais **Extraire tout**, puis ouvre le dossier extrait. |
+| **Linux : pas de ligne « Exécuter comme un programme »** | Clic droit dans le dossier, **Ouvrir dans un terminal**, puis tape `node lancer.mjs`. |
+| **La page ne s'ouvre pas toute seule** | Copie l'adresse écrite dans la fenêtre de texte (`http://127.0.0.1:…`) dans ton navigateur. |
+| **« Gemini refuse cette clé »**, **« Google refuse la clé Gemini »**, **« Ceci ne ressemble pas à une clé »** ou **« n'a pas accepté la clé »** | Copie la clé encore une fois, en entier, et remets-la dans **Mes clés**. Si ça continue, crée une nouvelle clé. |
+| **Une IA n'a plus de crédit** | Agora montre un lien vers la page de paiement de cette IA. Tu peux aussi en choisir une autre. |
+
+Sur tous les ordinateurs, cette commande ouvre aussi Agora, depuis un terminal ouvert dans son dossier : `node lancer.mjs`
+
+**Ouvrir un terminal dans le dossier d'Agora :**
+
+- **Mac** : ouvre l'application **Terminal**, tape `cd` puis un espace, glisse le dossier d'Agora dans la fenêtre, et appuie sur Entrée.
+- **Windows** : ouvre le dossier d'Agora, clique dans la barre d'adresse en haut, tape `cmd` et appuie sur Entrée.
+- **Linux** : clic droit dans le dossier, puis **Ouvrir dans un terminal**.
+
+Tu ne trouves pas ? [Ouvre un ticket](https://github.com/My-GBA/agora-local/issues), sans jamais y mettre une clé ni un mot de passe.
+
 ## Mot de passe oublié
 
 Personne ne peut le retrouver, et tes clés sont chiffrées avec lui.
 
 1. Ferme Agora.
-2. Efface le fichier `.agora/mot-de-passe.hash` de ton dossier personnel.
+2. Ouvre ton dossier personnel, puis le dossier `.agora`. Il est caché sur Mac et Linux : pour le voir, appuie sur **Cmd + Maj + point** sur Mac, ou **Ctrl + H** sur Linux. Efface seulement le fichier `mot-de-passe.hash`.
 3. Rouvre Agora et choisis un nouveau mot de passe.
-4. Dans **Mes connexions**, clique sur **Repartir de zéro**, puis remets tes clés.
+4. Si tu avais des clés, ouvre **Mes connexions**. Écris ton nouveau mot de passe dans **Mot de passe Agora**, clique sur **Repartir de zéro**, puis remets tes clés.
 
 Tes discussions restent.
 
@@ -85,12 +154,23 @@ Tout est dans le dossier `.agora` : les discussions, les fichiers joints (`piece
 
 ## Mettre à jour, enlever
 
-Pour mettre à jour : ferme Agora, télécharge la nouvelle version, remplace le dossier. Tes données sont ailleurs, dans `.agora`.
+Pour mettre à jour : ferme Agora, télécharge la nouvelle version, remplace le dossier. Ton ordinateur peut redemander l'autorisation de la première fois. Tes données sont ailleurs, dans `.agora`.
 
-Pour tout enlever : ferme Agora, puis efface ce dossier et le dossier `.agora`.
+Pour tout enlever : ferme Agora, puis efface ce dossier et le dossier `.agora` (pour le voir, regarde [Mot de passe oublié](#mot-de-passe-oublié)). Tes discussions sont dedans : elles partent avec.
+
+## Fais-en ce que tu veux
+
+Agora est sous licence [MIT](LICENSE). Tu as le droit, sans demander et sans payer, de :
+
+- l'utiliser pour toi ou pour ton entreprise ;
+- la copier et la partager ;
+- changer son nom, ses couleurs, ses textes et son code ;
+- en faire ton propre produit, et même le vendre.
+
+Une seule règle : garde les fichiers de licence avec ta copie. Ce sont `LICENSE` (Agora), [celui des polices](maquette/polices/LICENCES.txt) et [ceux de xterm.js](maquette/vendor/xterm), le terminal. Les polices ne se vendent pas seules. Si tu modifies Source Serif 4, change aussi son nom : sa licence le demande. Agora est donnée telle quelle, sans garantie.
+
+**Pour faire ta version :** clique sur **Fork**, en haut de cette page. Tu obtiens ta copie sur ton compte GitHub. L'écran est dans le dossier `maquette`, le reste dans `serveur`. Le plan complet est dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Participer
 
-Lis [CONTRIBUTING.md](CONTRIBUTING.md). Pour une faille de sécurité, lis d'abord [SECURITY.md](SECURITY.md).
-
-Licence [MIT](LICENSE). Les polices Inter et Source Serif 4 ont [leur licence](maquette/polices/LICENCES.txt), et [xterm.js](maquette/vendor/README.md) la sienne.
+Une idée ou une correction ? Lis [CONTRIBUTING.md](CONTRIBUTING.md). Pour une faille de sécurité, lis d'abord [SECURITY.md](SECURITY.md).
